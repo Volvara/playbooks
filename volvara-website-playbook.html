@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volvara — Website Production Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A0A;
+  --amber: #FFB020;
+  --crimson: #DC143C;
+  --cream: #F4F1EC;
+  --gray: #1C1C1C;
+  --gray2: #2A2A2A;
+  --gray3: rgba(244,241,236,.08);
+  --muted: rgba(244,241,236,.45);
+  --green: #22c55e;
+  --blue: #3b82f6;
+  --purple: #a855f7;
+  --display: 'Bebas Neue', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Instrument Serif', serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ── LAYOUT ── */
+.shell { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--gray);
+  border-right: 1px solid var(--gray2);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  overflow-y: auto;
+  z-index: 50;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--gray2); }
+
+.sb-logo {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--gray2);
+  display: flex; flex-direction: column; gap: .2rem;
+}
+.sb-logo-text { font-family: var(--display); font-size: 1.4rem; letter-spacing: .1em; }
+.sb-logo-text span { color: transparent; -webkit-text-stroke: 2px var(--amber); }
+.sb-logo-sub { font-size: .58rem; color: var(--muted); letter-spacing: .18em; text-transform: uppercase; }
+
+.sb-search {
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--gray2);
+}
+.sb-search input {
+  width: 100%;
+  background: var(--gray2);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: .4rem .7rem;
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--cream);
+  outline: none;
+  transition: border-color .2s;
+}
+.sb-search input:focus { border-color: var(--amber); }
+.sb-search input::placeholder { color: var(--muted); }
+
+.sb-section { padding: .5rem 0; }
+.sb-section-label {
+  font-size: .58rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: .5rem 1rem .3rem;
+}
+.sb-link {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .4rem 1rem;
+  font-size: .72rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all .15s;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+}
+.sb-link:hover { color: var(--cream); background: rgba(255,255,255,.03); }
+.sb-link.active { color: var(--amber); border-left-color: var(--amber); background: rgba(255,176,32,.06); }
+.sb-link .tag {
+  margin-left: auto;
+  font-size: .58rem;
+  background: var(--gray2);
+  border-radius: 2px;
+  padding: .1rem .35rem;
+  color: var(--muted);
+}
+
+/* ── MAIN ── */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  max-width: 900px;
+  padding: 3rem 3rem 6rem;
+}
+
+/* ── HERO ── */
+.hero { margin-bottom: 4rem; }
+.hero-label { font-size: .65rem; color: var(--amber); letter-spacing: .2em; text-transform: uppercase; margin-bottom: .75rem; }
+.hero-title { font-family: var(--display); font-size: clamp(3rem, 6vw, 5rem); letter-spacing: .04em; line-height: .95; margin-bottom: 1.2rem; }
+.hero-title .line2 { color: var(--amber); }
+.hero-desc { font-size: .82rem; color: var(--muted); max-width: 560px; line-height: 1.8; }
+.hero-meta { display: flex; gap: 2rem; margin-top: 1.5rem; }
+.hero-stat { display: flex; flex-direction: column; gap: .1rem; }
+.hero-stat-num { font-family: var(--display); font-size: 1.6rem; color: var(--amber); }
+.hero-stat-lbl { font-size: .62rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+/* ── PHASE ── */
+.phase {
+  margin-bottom: 4rem;
+  scroll-margin-top: 2rem;
+}
+.phase-header {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--gray2);
+}
+.phase-num {
+  font-family: var(--display);
+  font-size: 3rem;
+  color: var(--amber);
+  line-height: 1;
+  min-width: 48px;
+}
+.phase-num.crimson { color: var(--crimson); }
+.phase-num.green { color: var(--green); }
+.phase-num.blue { color: var(--blue); }
+.phase-num.purple { color: var(--purple); }
+.phase-num.muted { color: var(--muted); }
+
+.phase-info { flex: 1; }
+.phase-title { font-family: var(--display); font-size: 1.8rem; letter-spacing: .04em; line-height: 1; }
+.phase-sub { font-size: .72rem; color: var(--muted); margin-top: .2rem; letter-spacing: .05em; }
+.phase-time {
+  font-size: .65rem;
+  color: var(--muted);
+  background: var(--gray2);
+  border-radius: 3px;
+  padding: .3rem .7rem;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+/* ── STEP ── */
+.step {
+  background: var(--gray);
+  border: 1px solid var(--gray2);
+  border-radius: 4px;
+  margin-bottom: .75rem;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.step:hover { border-color: rgba(255,176,32,.15); }
+
+.step-header {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  user-select: none;
+}
+.step-n {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  min-width: 24px;
+  line-height: 1.2;
+}
+.step.amber .step-n { color: var(--amber); }
+.step.crimson .step-n { color: var(--crimson); }
+.step.green .step-n { color: var(--green); }
+.step.blue .step-n { color: var(--blue); }
+.step.purple .step-n { color: var(--purple); }
+.step.muted .step-n { color: var(--muted); }
+
+.step-info { flex: 1; }
+.step-title { font-size: .84rem; font-weight: 500; color: var(--cream); margin-bottom: .2rem; }
+.step-desc { font-size: .75rem; color: var(--muted); line-height: 1.6; }
+
+.step-toggle {
+  font-size: .7rem;
+  color: var(--muted);
+  transition: transform .2s;
+  margin-top: 2px;
+}
+.step.open .step-toggle { transform: rotate(180deg); }
+
+.step-body {
+  display: none;
+  padding: 0 1.25rem 1.25rem 3.5rem;
+  border-top: 1px solid var(--gray2);
+  padding-top: 1rem;
+}
+.step.open .step-body { display: block; }
+
+/* ── CONTENT ELEMENTS ── */
+.rule-list { list-style: none; display: flex; flex-direction: column; gap: .4rem; }
+.rule-list li {
+  display: flex; gap: .75rem; align-items: flex-start;
+  font-size: .75rem; color: var(--muted); line-height: 1.6;
+}
+.rule-list li::before {
+  content: '→';
+  color: var(--amber);
+  flex-shrink: 0;
+  margin-top: .05rem;
+}
+.rule-list.crimson li::before { color: var(--crimson); }
+.rule-list.green li::before { color: var(--green); }
+.rule-list.blue li::before { color: var(--blue); }
+
+code, .code {
+  background: var(--gray2);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 3px;
+  padding: .1rem .4rem;
+  font-family: var(--mono);
+  font-size: .78em;
+  color: var(--amber);
+}
+
+.codeblock {
+  background: #0d0d0d;
+  border: 1px solid var(--gray2);
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  margin: .75rem 0;
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--muted);
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+}
+.codeblock .c { color: var(--amber); }
+.codeblock .k { color: var(--crimson); }
+.codeblock .s { color: var(--green); }
+.codeblock .cm { color: rgba(244,241,236,.25); font-style: italic; }
+
+.table-wrap {
+  margin: .75rem 0;
+  border: 1px solid var(--gray2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.table-wrap table { width: 100%; border-collapse: collapse; }
+.table-wrap th {
+  background: var(--gray2);
+  font-size: .63rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: .5rem 1rem;
+  text-align: left;
+}
+.table-wrap td {
+  padding: .55rem 1rem;
+  font-size: .74rem;
+  border-top: 1px solid var(--gray2);
+  color: var(--cream);
+  vertical-align: top;
+}
+.table-wrap tr:hover td { background: rgba(255,255,255,.02); }
+.ok { color: var(--green); }
+.warn { color: var(--amber); }
+.bad { color: var(--crimson); }
+
+.box {
+  border-radius: 4px;
+  padding: .85rem 1.1rem;
+  margin: .75rem 0;
+  font-size: .75rem;
+  line-height: 1.65;
+  display: flex; gap: .75rem; align-items: flex-start;
+  color: var(--muted);
+}
+.box-warn { background: rgba(220,20,60,.07); border: 1px solid rgba(220,20,60,.18); }
+.box-tip { background: rgba(255,176,32,.06); border: 1px solid rgba(255,176,32,.15); }
+.box-ok { background: rgba(34,197,94,.06); border: 1px solid rgba(34,197,94,.18); }
+.box-info { background: rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.18); }
+.box strong { color: var(--cream); }
+.box-icon { flex-shrink: 0; font-size: 1rem; }
+
+.path {
+  display: inline-flex; flex-wrap: wrap;
+  align-items: center; gap: .25rem;
+  background: rgba(255,176,32,.06);
+  border: 1px solid rgba(255,176,32,.12);
+  border-radius: 3px;
+  padding: .3rem .75rem;
+  margin: .5rem 0;
+  font-size: .7rem;
+  color: var(--muted);
+}
+.path .arr { color: var(--amber); }
+.path .click { color: var(--cream); }
+
+.badge {
+  display: inline-block;
+  font-size: .6rem;
+  padding: .15rem .45rem;
+  border-radius: 2px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  margin-left: .3rem;
+}
+.badge-amber { background: rgba(255,176,32,.15); color: var(--amber); border: 1px solid rgba(255,176,32,.25); }
+.badge-red { background: rgba(220,20,60,.12); color: var(--crimson); border: 1px solid rgba(220,20,60,.2); }
+.badge-green { background: rgba(34,197,94,.1); color: var(--green); border: 1px solid rgba(34,197,94,.2); }
+
+.divider { border: none; border-top: 1px solid var(--gray2); margin: 1.5rem 0; }
+
+.checklist { display: flex; flex-direction: column; gap: .4rem; margin: .75rem 0; }
+.check-item {
+  display: flex; gap: .75rem; align-items: flex-start;
+  font-size: .75rem; color: var(--muted);
+  background: var(--gray2);
+  border-radius: 3px;
+  padding: .5rem .85rem;
+}
+.check-item input[type=checkbox] { margin-top: .2rem; accent-color: var(--amber); flex-shrink: 0; }
+
+h4 { font-size: .78rem; color: var(--cream); letter-spacing: .06em; text-transform: uppercase; margin: 1rem 0 .5rem; }
+h4:first-child { margin-top: 0; }
+
+/* ── SEARCH HIGHLIGHT ── */
+.highlight { background: rgba(255,176,32,.25); color: var(--cream); border-radius: 2px; }
+
+/* ── PROGRESS ── */
+.phase-progress {
+  display: flex; gap: 4px; margin-bottom: 3rem;
+}
+.pp { flex: 1; height: 3px; border-radius: 2px; background: var(--gray2); }
+.pp.amber { background: var(--amber); }
+.pp.crimson { background: var(--crimson); }
+.pp.green { background: var(--green); }
+.pp.blue { background: var(--blue); }
+.pp.purple { background: var(--purple); }
+.pp.muted { background: var(--muted); }
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); transition: transform .3s; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 2rem 1.5rem 5rem; }
+  .mobile-toggle { display: flex; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-text">VOLVA<span>RA</span></div>
+    <div class="sb-logo-sub">Website Playbook v1</div>
+  </div>
+  <div class="sb-search">
+    <input type="text" id="search" placeholder="Pesquisar..." oninput="doSearch(this.value)">
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Fases</div>
+    <a class="sb-link active" onclick="scrollTo('phase0')">① Briefing <span class="tag">~30min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase1')">② Repositório <span class="tag">~15min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase2')">③ Estrutura HTML <span class="tag">~2h</span></a>
+    <a class="sb-link" onclick="scrollTo('phase3')">④ Imagens & Assets <span class="tag">~30min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase4')">⑤ SEO & Meta <span class="tag">~30min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase5')">⑥ Formulário <span class="tag">~20min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase6')">⑦ Deploy GitHub <span class="tag">~15min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase7')">⑧ Domínio & DNS <span class="tag">~1h</span></a>
+    <a class="sb-link" onclick="scrollTo('phase8')">⑨ Cloudflare <span class="tag">~20min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase9')">⑩ Testes & QA <span class="tag">~30min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase10')">⑪ Entrega <span class="tag">~15min</span></a>
+    <a class="sb-link" onclick="scrollTo('phase11')">⑫ Manutenção <span class="tag">mensal</span></a>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-label">Referência Rápida</div>
+    <a class="sb-link" onclick="scrollTo('ref-stack')">Stack técnica</a>
+    <a class="sb-link" onclick="scrollTo('ref-regras')">Regras de ouro</a>
+    <a class="sb-link" onclick="scrollTo('ref-checklist')">Checklist final</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Volvara · Playbook de Produção</div>
+    <h1 class="hero-title">
+      WEBSITE<br>
+      <span class="line2">PLAYBOOK</span>
+    </h1>
+    <p class="hero-desc">Processo completo de produção de websites para clientes — do briefing ao go-live. Segue pela ordem. Cada passo tem regras fixas que se aplicam a todos os clientes, e notas sobre o que varia por projecto.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="hero-stat-num">12</span><span class="hero-stat-lbl">Fases</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">~6h</span><span class="hero-stat-lbl">Tempo médio</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">100%</span><span class="hero-stat-lbl">Standalone HTML</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE PROGRESS BAR -->
+  <div class="phase-progress">
+    <div class="pp amber"></div><div class="pp crimson"></div><div class="pp green"></div>
+    <div class="pp blue"></div><div class="pp purple"></div><div class="pp amber"></div>
+    <div class="pp crimson"></div><div class="pp green"></div><div class="pp blue"></div>
+    <div class="pp purple"></div><div class="pp amber"></div><div class="pp muted"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 0 ═══ -->
+  <div class="phase" id="phase0">
+    <div class="phase-header">
+      <div class="phase-num">01</div>
+      <div class="phase-info">
+        <div class="phase-title">BRIEFING DO CLIENTE</div>
+        <div class="phase-sub">Recolher toda a informação antes de escrever uma linha</div>
+      </div>
+      <div class="phase-time">~30 min</div>
+    </div>
+
+    <div class="step amber open" id="s-brief1">
+      <div class="step-header" onclick="toggleStep('s-brief1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Informação obrigatória a recolher</div>
+          <div class="step-desc">Sem estes dados não começamos. Pede tudo de uma vez.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Campo</th><th>Exemplo</th><th>Onde usar</th></tr></thead>
+            <tbody>
+              <tr><td>Nome do negócio</td><td>Rita Margo Hair Project</td><td>Title, Schema, og:title</td></tr>
+              <tr><td>Tipo de negócio</td><td>Cabeleireiro / Estúdio</td><td>Schema @type, copy</td></tr>
+              <tr><td>Morada completa</td><td>Rua X, Portimão</td><td>Schema, footer, SEO local</td></tr>
+              <tr><td>Telefone</td><td>+351 9XX XXX XXX</td><td>Schema, contacto, WhatsApp</td></tr>
+              <tr><td>Email</td><td>info@exemplo.pt</td><td>Formspree, Schema, footer</td></tr>
+              <tr><td>Horário</td><td>Seg–Sex 9h–18h</td><td>Schema OpeningHours, footer</td></tr>
+              <tr><td>Serviços/produtos</td><td>Corte, cor, tratamentos</td><td>Secções, SEO keywords</td></tr>
+              <tr><td>Área de serviço</td><td>Portimão, Lagos, Silves</td><td>Schema areaServed, meta</td></tr>
+              <tr><td>Domínio pretendido</td><td>ritamargo.pt</td><td>CNAME, canonical, og:url</td></tr>
+              <tr><td>Redes sociais</td><td>Instagram, Facebook</td><td>Schema sameAs, footer</td></tr>
+              <tr><td>Logótipo</td><td>PNG/SVG fundo transparente</td><td>Nav, favicon, og:image</td></tr>
+              <tr><td>Fotos do negócio</td><td>5–10 fotos reais</td><td>Galeria, og:image, hero</td></tr>
+              <tr><td>Cores da marca</td><td>Hex codes ou refs</td><td>CSS variables</td></tr>
+              <tr><td>Texto/copy</td><td>Sobre nós, serviços</td><td>Conteúdo das secções</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div><strong>Fotos são críticas.</strong> Nunca usar stock photos sem permissão. Se o cliente não tiver fotos, usa placeholder com aviso visível e entrega depois. Imagens reais aumentam conversão e SEO.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step amber" id="s-brief2">
+      <div class="step-header" onclick="toggleStep('s-brief2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">Definir plano e estrutura de páginas</div>
+          <div class="step-desc">Quantas páginas, que secções, que funcionalidades.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plano</th><th>Páginas</th><th>Extras</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Starter</strong></td><td>1 página (all-in-one)</td><td>Formulário contacto</td></tr>
+              <tr><td><strong>Presença</strong></td><td>Até 5 páginas</td><td>SEO local, Google Business</td></tr>
+              <tr><td><strong>Renovação</strong></td><td>Site existente</td><td>Redesign + SEO fix</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Estrutura típica de 1 página (Starter)</h4>
+        <ul class="rule-list">
+          <li>Nav fixo (logo + links âncora + botão CTA)</li>
+          <li>Hero (headline, subheadline, CTA primário)</li>
+          <li>Serviços / Benefícios</li>
+          <li>Sobre nós / Quem somos</li>
+          <li>Galeria ou Portfolio</li>
+          <li>Testemunhos (quando disponíveis)</li>
+          <li>Formulário de contacto</li>
+          <li>Footer (morada, telefone, redes, legal)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 1 ═══ -->
+  <div class="phase" id="phase1">
+    <div class="phase-header">
+      <div class="phase-num crimson">02</div>
+      <div class="phase-info">
+        <div class="phase-title">REPOSITÓRIO GITHUB</div>
+        <div class="phase-sub">Criar estrutura de ficheiros antes de escrever código</div>
+      </div>
+      <div class="phase-time">~15 min</div>
+    </div>
+
+    <div class="step crimson" id="s-repo1">
+      <div class="step-header" onclick="toggleStep('s-repo1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Criar repo no GitHub sob a org Volvara</div>
+          <div class="step-desc">Sempre público para GitHub Pages funcionar no plano gratuito.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="path">
+          github.com/volvara <span class="arr">→</span> <span class="click">New repository</span> <span class="arr">→</span> nome: <span class="click">nome-cliente.pt</span> <span class="arr">→</span> <span class="click">Public</span> <span class="arr">→</span> Create
+        </div>
+        <div class="box box-tip">
+          <span class="box-icon">💡</span>
+          <div><strong>Convenção de nomes:</strong> usa o domínio sem pontos ou com hífens. Ex: <code>ritamargo-pt</code> ou <code>cafebom-pt</code>. Nunca espaços ou maiúsculas.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step crimson" id="s-repo2">
+      <div class="step-header" onclick="toggleStep('s-repo2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">Estrutura de ficheiros obrigatória</div>
+          <div class="step-desc">Sempre esta estrutura — nunca desviar.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock"><span class="c">nome-cliente.pt/</span>
+├── <span class="s">index.html</span>          <span class="cm">← página principal</span>
+├── <span class="s">privacidade.html</span>    <span class="cm">← política privacidade</span>
+├── <span class="s">termos.html</span>         <span class="cm">← termos e condições</span>
+├── <span class="s">CNAME</span>               <span class="cm">← domínio do cliente (ex: ritamargo.pt)</span>
+├── <span class="s">robots.txt</span>          <span class="cm">← crawlers</span>
+├── <span class="s">sitemap.xml</span>         <span class="cm">← Google indexação</span>
+├── <span class="s">manifest.json</span>       <span class="cm">← PWA</span>
+└── <span class="s">assets/</span>
+    ├── <span class="s">img/</span>            <span class="cm">← TODAS as imagens aqui</span>
+    │   ├── <span class="s">logo.png</span>
+    │   ├── <span class="s">hero.webp</span>
+    │   ├── <span class="s">og-image.png</span>    <span class="cm">← 1200×630px</span>
+    │   └── <span class="s">galeria/</span>
+    │       ├── <span class="s">01.webp</span>
+    │       └── <span class="s">...</span>
+    └── <span class="s">icons/</span>          <span class="cm">← favicons inline base64 no html</span></div>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div><strong>Regra crítica:</strong> imagens NUNCA em base64 dentro do HTML (excepto favicons e logos de pagamento). Todas as imagens de conteúdo vão em <code>assets/img/</code> e são referenciadas por path relativo.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step crimson" id="s-repo3">
+      <div class="step-header" onclick="toggleStep('s-repo3')">
+        <div class="step-n">03</div>
+        <div class="step-info">
+          <div class="step-title">Activar GitHub Pages</div>
+          <div class="step-desc">Settings → Pages → Branch main / root.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="path">
+          Repo <span class="arr">→</span> <span class="click">Settings</span> <span class="arr">→</span> <span class="click">Pages</span> <span class="arr">→</span> Source: <span class="click">Deploy from branch</span> <span class="arr">→</span> Branch: <span class="click">main</span> <span class="arr">→</span> <span class="click">Save</span>
+        </div>
+        <div class="box box-tip">
+          <span class="box-icon">💡</span>
+          <div>O site fica disponível em <code>volvara.github.io/nome-cliente-pt</code> antes de ligar o domínio. Usa para testes e para mostrar a demo ao cliente.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 2 ═══ -->
+  <div class="phase" id="phase2">
+    <div class="phase-header">
+      <div class="phase-num green">03</div>
+      <div class="phase-info">
+        <div class="phase-title">ESTRUTURA HTML</div>
+        <div class="phase-sub">Código limpo, semântico, optimizado — regras fixas</div>
+      </div>
+      <div class="phase-time">~2–4h</div>
+    </div>
+
+    <div class="step green" id="s-html1">
+      <div class="step-header" onclick="toggleStep('s-html1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Template do &lt;head&gt; obrigatório</div>
+          <div class="step-desc">Cada site começa com este bloco completo — sem excepções.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock"><span class="cm">&lt;!-- CHARSET + VIEWPORT --&gt;</span>
+<span class="k">&lt;meta</span> charset=<span class="s">"UTF-8"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"viewport"</span> content=<span class="s">"width=device-width, initial-scale=1.0"</span><span class="k">&gt;</span>
+
+<span class="cm">&lt;!-- TITLE + META DESCRIPTION --&gt;</span>
+<span class="k">&lt;title&gt;</span>[Nome Negócio] — [Serviço] em [Cidade]<span class="k">&lt;/title&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"description"</span> content=<span class="s">"[155–160 chars com keywords locais]"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"robots"</span> content=<span class="s">"index, follow, max-image-preview:large"</span><span class="k">&gt;</span>
+<span class="k">&lt;link</span> rel=<span class="s">"canonical"</span> href=<span class="s">"https://dominio.pt"</span><span class="k">&gt;</span>
+
+<span class="cm">&lt;!-- OPEN GRAPH (Facebook, WhatsApp, LinkedIn) --&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:type"</span> content=<span class="s">"website"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:locale"</span> content=<span class="s">"pt_PT"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:title"</span> content=<span class="s">"[Nome Negócio] — [Cidade]"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:description"</span> content=<span class="s">"[copy curto e apelativo]"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:url"</span> content=<span class="s">"https://dominio.pt"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:site_name"</span> content=<span class="s">"[Nome Negócio]"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:image"</span> content=<span class="s">"https://dominio.pt/assets/img/og-image.png"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:image:width"</span> content=<span class="s">"1200"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> property=<span class="s">"og:image:height"</span> content=<span class="s">"630"</span><span class="k">&gt;</span>
+
+<span class="cm">&lt;!-- TWITTER CARD (X.com) --&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"twitter:card"</span> content=<span class="s">"summary_large_image"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"twitter:title"</span> content=<span class="s">"[Nome Negócio] — [Cidade]"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"twitter:description"</span> content=<span class="s">"[copy]"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"twitter:image"</span> content=<span class="s">"https://dominio.pt/assets/img/og-image.png"</span><span class="k">&gt;</span>
+
+<span class="cm">&lt;!-- FAVICONS (base64 inline — sem dependências externas) --&gt;</span>
+<span class="k">&lt;link</span> rel=<span class="s">"icon"</span> type=<span class="s">"image/png"</span> sizes=<span class="s">"32x32"</span> href=<span class="s">"data:image/png;base64,..."</span><span class="k">&gt;</span>
+<span class="k">&lt;link</span> rel=<span class="s">"apple-touch-icon"</span> sizes=<span class="s">"180x180"</span> href=<span class="s">"data:image/png;base64,..."</span><span class="k">&gt;</span>
+
+<span class="cm">&lt;!-- PWA --&gt;</span>
+<span class="k">&lt;link</span> rel=<span class="s">"manifest"</span> href=<span class="s">"/manifest.json"</span><span class="k">&gt;</span>
+<span class="k">&lt;meta</span> name=<span class="s">"theme-color"</span> content=<span class="s">"#[cor primária]"</span><span class="k">&gt;</span>
+
+<span class="cm">&lt;!-- SCHEMA.ORG LocalBusiness --&gt;</span>
+<span class="k">&lt;script</span> type=<span class="s">"application/ld+json"</span><span class="k">&gt;</span>{ ... }<span class="k">&lt;/script&gt;</span></div>
+      </div>
+    </div>
+
+    <div class="step green" id="s-html2">
+      <div class="step-header" onclick="toggleStep('s-html2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">Schema.org LocalBusiness completo</div>
+          <div class="step-desc">SEO local — indispensável para aparecer no Google Maps e pesquisas locais.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock">{
+  <span class="s">"@context"</span>: <span class="s">"https://schema.org"</span>,
+  <span class="s">"@type"</span>: <span class="s">"[LocalBusiness | HairSalon | Restaurant | ...]"</span>,
+  <span class="s">"name"</span>: <span class="s">"[Nome do Negócio]"</span>,
+  <span class="s">"url"</span>: <span class="s">"https://dominio.pt"</span>,
+  <span class="s">"telephone"</span>: <span class="s">"+351XXXXXXXXX"</span>,
+  <span class="s">"email"</span>: <span class="s">"info@dominio.pt"</span>,
+  <span class="s">"address"</span>: {
+    <span class="s">"@type"</span>: <span class="s">"PostalAddress"</span>,
+    <span class="s">"streetAddress"</span>: <span class="s">"Rua X, nº Y"</span>,
+    <span class="s">"addressLocality"</span>: <span class="s">"Portimão"</span>,
+    <span class="s">"postalCode"</span>: <span class="s">"8500-XXX"</span>,
+    <span class="s">"addressCountry"</span>: <span class="s">"PT"</span>
+  },
+  <span class="s">"areaServed"</span>: [<span class="s">"Portimão"</span>, <span class="s">"Lagos"</span>, <span class="s">"Silves"</span>],
+  <span class="s">"openingHoursSpecification"</span>: [{
+    <span class="s">"@type"</span>: <span class="s">"OpeningHoursSpecification"</span>,
+    <span class="s">"dayOfWeek"</span>: [<span class="s">"Monday"</span>,<span class="s">"Tuesday"</span>,<span class="s">"Wednesday"</span>,<span class="s">"Thursday"</span>,<span class="s">"Friday"</span>],
+    <span class="s">"opens"</span>: <span class="s">"09:00"</span>,
+    <span class="s">"closes"</span>: <span class="s">"18:00"</span>
+  }],
+  <span class="s">"sameAs"</span>: [<span class="s">"https://instagram.com/..."</span>, <span class="s">"https://facebook.com/..."</span>],
+  <span class="s">"priceRange"</span>: <span class="s">"€€"</span>
+}</div>
+        <div class="box box-tip">
+          <span class="box-icon">💡</span>
+          <div><strong>@type correcto:</strong> <code>HairSalon</code>, <code>Restaurant</code>, <code>Plumber</code>, <code>AutoRepair</code>, <code>LegalService</code>, etc. Usa schema.org/LocalBusiness para ver subtipos. O tipo certo aparece no Google Knowledge Panel.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step green" id="s-html3">
+      <div class="step-header" onclick="toggleStep('s-html3')">
+        <div class="step-n">03</div>
+        <div class="step-info">
+          <div class="step-title">Regras de código obrigatórias</div>
+          <div class="step-desc">Estas regras aplicam-se a todos os sites sem excepção.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <h4>HTML</h4>
+        <ul class="rule-list green">
+          <li>HTML semântico — <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;footer&gt;</code>, <code>&lt;article&gt;</code></li>
+          <li>Um único <code>&lt;h1&gt;</code> por página — com keyword principal</li>
+          <li>Hierarquia H1→H2→H3 sem saltar níveis</li>
+          <li>Todos os <code>&lt;img&gt;</code> com <code>alt=""</code> descritivo e <code>loading="lazy"</code> (excepto hero)</li>
+          <li>Lang no <code>&lt;html&gt;</code> — <code>lang="pt"</code></li>
+          <li>Links com <code>rel="noopener noreferrer"</code> quando <code>target="_blank"</code></li>
+        </ul>
+        <h4>CSS</h4>
+        <ul class="rule-list green">
+          <li>Todas as cores como CSS variables no <code>:root</code> — nunca hardcoded</li>
+          <li>Mobile-first: base styles para mobile, <code>@media (min-width: 768px)</code> para desktop</li>
+          <li>Sem frameworks CSS externas (Bootstrap, Tailwind) — CSS puro, mais leve</li>
+          <li>Fontes via Google Fonts CDN com <code>rel="preconnect"</code> antes do link</li>
+          <li>Animações com <code>@media (prefers-reduced-motion: reduce)</code> para acessibilidade</li>
+        </ul>
+        <h4>JavaScript</h4>
+        <ul class="rule-list green">
+          <li>Todo o JS no final do <code>&lt;body&gt;</code>, antes de <code>&lt;/body&gt;</code></li>
+          <li>Cada funcionalidade isolada em IIFE <code>(function() { ... })()</code> para não contaminar outras</li>
+          <li>Sem frameworks JS (React, Vue) — vanilla JS puro para sites estáticos simples</li>
+          <li>Sem <code>console.log</code> em produção</li>
+          <li>Todo o código crítico (cursor, nav, form) com null-check: <code>if (!el) return;</code></li>
+          <li>Um único bloco <code>&lt;script&gt;</code> no final — nunca inline nos elementos HTML</li>
+        </ul>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div><strong>NUNCA</strong> colocar o script do Cloudflare (<code>email-decode.min.js</code>) na mesma linha que o script principal. Tags <code>&lt;script&gt;</code> externas sempre em linha separada.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step green" id="s-html4">
+      <div class="step-header" onclick="toggleStep('s-html4')">
+        <div class="step-n">04</div>
+        <div class="step-info">
+          <div class="step-title">CSS Variables — sistema de design</div>
+          <div class="step-desc">Definir toda a paleta e tipografia como variáveis antes de escrever CSS.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock">:root {
+  <span class="cm">/* CORES — adaptar ao cliente */</span>
+  --primary:    <span class="s">#[cor principal]</span>;
+  --secondary:  <span class="s">#[cor secundária]</span>;
+  --accent:     <span class="s">#[destaque/CTA]</span>;
+  --bg:         <span class="s">#[fundo]</span>;
+  --surface:    <span class="s">#[cartões/secções]</span>;
+  --text:       <span class="s">#[texto principal]</span>;
+  --text-muted: <span class="s">#[texto secundário]</span>;
+  --border:     <span class="s">rgba(...)</span>;
+
+  <span class="cm">/* TIPOGRAFIA */</span>
+  --font-display: <span class="s">'[Fonte Display]'</span>, sans-serif;
+  --font-body:    <span class="s">'[Fonte Body]'</span>, sans-serif;
+  --font-mono:    <span class="s">'[Fonte Mono]'</span>, monospace;
+
+  <span class="cm">/* ESPAÇAMENTOS */</span>
+  --radius:  4px;
+  --gap-sm:  .75rem;
+  --gap-md:  1.5rem;
+  --gap-lg:  3rem;
+  --max-w:   1200px;
+}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 3 ═══ -->
+  <div class="phase" id="phase3">
+    <div class="phase-header">
+      <div class="phase-num blue">04</div>
+      <div class="phase-info">
+        <div class="phase-title">IMAGENS & ASSETS</div>
+        <div class="phase-sub">Optimização obrigatória — impacto directo no Core Web Vitals</div>
+      </div>
+      <div class="phase-time">~30 min</div>
+    </div>
+
+    <div class="step blue" id="s-img1">
+      <div class="step-header" onclick="toggleStep('s-img1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Regras de imagens — fixas para todos os clientes</div>
+          <div class="step-desc">Performance e SEO dependem disto.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Imagem</th><th>Formato</th><th>Tamanho máx</th><th>Atributos HTML</th></tr></thead>
+            <tbody>
+              <tr><td>Hero / Banner</td><td>WebP</td><td>200KB</td><td><code>loading="eager"</code> <code>fetchpriority="high"</code></td></tr>
+              <tr><td>Galeria / conteúdo</td><td>WebP</td><td>100KB</td><td><code>loading="lazy"</code></td></tr>
+              <tr><td>Logótipo</td><td>SVG ou PNG</td><td>20KB</td><td><code>loading="eager"</code></td></tr>
+              <tr><td>og:image</td><td>PNG</td><td>200KB</td><td>1200×630px exacto</td></tr>
+              <tr><td>Favicons</td><td>PNG base64</td><td>inline</td><td>16, 32, 180, 192px</td></tr>
+              <tr><td>Ícones UI</td><td>SVG inline</td><td>—</td><td>sem ficheiro externo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Converter para WebP (linha de comando)</h4>
+        <div class="codeblock"><span class="cm"># ImageMagick — converte toda a pasta</span>
+<span class="k">for</span> f in assets/img/*.jpg assets/img/*.png; <span class="k">do</span>
+  convert <span class="s">"$f"</span> -quality 82 <span class="s">"${f%.*}.webp"</span>
+<span class="k">done</span>
+
+<span class="cm"># Ou com cwebp</span>
+cwebp -q 82 foto.jpg -o foto.webp</div>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div><strong>Nunca</strong> imagens em base64 no HTML para conteúdo. Exceções permitidas: favicons (16/32/180/192px) e logos de pagamento. Tudo o resto em <code>assets/img/</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step blue" id="s-img2">
+      <div class="step-header" onclick="toggleStep('s-img2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">og:image — social sharing</div>
+          <div class="step-desc">Esta imagem aparece quando alguém partilha o link no WhatsApp, Facebook, etc.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list blue">
+          <li>Dimensões exactas: <strong>1200 × 630px</strong></li>
+          <li>Formato PNG, máx 200KB</li>
+          <li>Conteúdo: logo + nome negócio + tagline + fundo da marca</li>
+          <li>URL sempre absoluta no meta tag: <code>https://dominio.pt/assets/img/og-image.png</code></li>
+          <li>Após deploy, forçar re-scrape: Facebook Debugger, Twitter Card Validator</li>
+        </ul>
+        <div class="box box-info">
+          <span class="box-icon">ℹ️</span>
+          <div><strong>URLs relativas não funcionam</strong> para og:image. O WhatsApp e o Facebook não conseguem resolver caminhos relativos — usa sempre URL completa com https://</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 4 ═══ -->
+  <div class="phase" id="phase4">
+    <div class="phase-header">
+      <div class="phase-num purple">05</div>
+      <div class="phase-info">
+        <div class="phase-title">SEO & META FILES</div>
+        <div class="phase-sub">Ficheiros que o Google precisa de encontrar</div>
+      </div>
+      <div class="phase-time">~30 min</div>
+    </div>
+
+    <div class="step purple" id="s-seo1">
+      <div class="step-header" onclick="toggleStep('s-seo1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">robots.txt</div>
+          <div class="step-desc">Controla o que os crawlers podem indexar.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock">User-agent: *
+Allow: /
+
+<span class="cm"># Bloquear áreas internas se existirem</span>
+Disallow: /admin/
+Disallow: /ops/
+
+Sitemap: https://dominio.pt/sitemap.xml</div>
+      </div>
+    </div>
+
+    <div class="step purple" id="s-seo2">
+      <div class="step-header" onclick="toggleStep('s-seo2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">sitemap.xml</div>
+          <div class="step-desc">Lista de páginas para o Google indexar — submeter no Search Console.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://dominio.pt/&lt;/loc&gt;
+    &lt;lastmod&gt;[AAAA-MM-DD]&lt;/lastmod&gt;
+    &lt;changefreq&gt;monthly&lt;/changefreq&gt;
+    &lt;priority&gt;1.0&lt;/priority&gt;
+  &lt;/url&gt;
+  &lt;url&gt;
+    &lt;loc&gt;https://dominio.pt/privacidade.html&lt;/loc&gt;
+    &lt;changefreq&gt;yearly&lt;/changefreq&gt;
+    &lt;priority&gt;0.3&lt;/priority&gt;
+  &lt;/url&gt;
+&lt;/urlset&gt;</div>
+        <div class="box box-tip">
+          <span class="box-icon">💡</span>
+          <div>Depois do site live, vai ao <strong>Google Search Console</strong> → Adicionar propriedade → URL prefix → <code>https://dominio.pt</code> → Sitemaps → submete <code>https://dominio.pt/sitemap.xml</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step purple" id="s-seo3">
+      <div class="step-header" onclick="toggleStep('s-seo3')">
+        <div class="step-n">03</div>
+        <div class="step-info">
+          <div class="step-title">manifest.json (PWA)</div>
+          <div class="step-desc">Permite instalar o site como app no telemóvel.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock">{
+  <span class="s">"name"</span>: <span class="s">"[Nome completo do negócio]"</span>,
+  <span class="s">"short_name"</span>: <span class="s">"[Nome curto]"</span>,
+  <span class="s">"description"</span>: <span class="s">"[Descrição 1 linha]"</span>,
+  <span class="s">"start_url"</span>: <span class="s">"/"</span>,
+  <span class="s">"display"</span>: <span class="s">"standalone"</span>,
+  <span class="s">"background_color"</span>: <span class="s">"#[bg]"</span>,
+  <span class="s">"theme_color"</span>: <span class="s">"#[cor primária]"</span>,
+  <span class="s">"lang"</span>: <span class="s">"pt-PT"</span>,
+  <span class="s">"icons"</span>: [
+    { <span class="s">"src"</span>: <span class="s">"/assets/icons/icon-192.png"</span>, <span class="s">"sizes"</span>: <span class="s">"192x192"</span>, <span class="s">"type"</span>: <span class="s">"image/png"</span> },
+    { <span class="s">"src"</span>: <span class="s">"/assets/icons/icon-512.png"</span>, <span class="s">"sizes"</span>: <span class="s">"512x512"</span>, <span class="s">"type"</span>: <span class="s">"image/png"</span>, <span class="s">"purpose"</span>: <span class="s">"any maskable"</span> }
+  ]
+}</div>
+      </div>
+    </div>
+
+    <div class="step purple" id="s-seo4">
+      <div class="step-header" onclick="toggleStep('s-seo4')">
+        <div class="step-n">04</div>
+        <div class="step-info">
+          <div class="step-title">Páginas legais obrigatórias</div>
+          <div class="step-desc">Requisito RGPD — sem estas páginas não se publica.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list purple">
+          <li><strong>privacidade.html</strong> — Política de Privacidade com: responsável pelo tratamento, dados recolhidos, finalidade, direitos do utilizador, contacto DPO</li>
+          <li><strong>termos.html</strong> — Termos e Condições com: identificação empresa, NIF, serviços, preços, pagamentos, cancelamentos</li>
+          <li>Ambas linkadas no footer de todas as páginas</li>
+          <li>NIF do cliente obrigatório em ambas</li>
+          <li>Link para formulário de contacto para exercer direitos RGPD</li>
+        </ul>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div><strong>RGPD:</strong> se o site tiver formulário de contacto, Google Analytics ou cookies de terceiros, é obrigatório ter política de privacidade e banner de cookies. O Formspree não usa cookies — sem Analytics, sem banner de cookies necessário.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 5 ═══ -->
+  <div class="phase" id="phase5">
+    <div class="phase-header">
+      <div class="phase-num amber">06</div>
+      <div class="phase-info">
+        <div class="phase-title">FORMULÁRIO DE CONTACTO</div>
+        <div class="phase-sub">Formspree — configuração segura e anti-spam</div>
+      </div>
+      <div class="phase-time">~20 min</div>
+    </div>
+
+    <div class="step amber" id="s-form1">
+      <div class="step-header" onclick="toggleStep('s-form1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Criar formulário no Formspree</div>
+          <div class="step-desc">Um formulário por cliente — nunca partilhar o mesmo endpoint.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="path">
+          formspree.io <span class="arr">→</span> Login <span class="arr">→</span> <span class="click">+ New Form</span> <span class="arr">→</span> nome: <span class="click">[cliente]-contact</span> <span class="arr">→</span> copiar ID (ex: <span class="click">xlgpvwvy</span>)
+        </div>
+        <h4>Configurações obrigatórias no Formspree</h4>
+        <ul class="rule-list">
+          <li>Email de destino: email do cliente (não o da Volvara)</li>
+          <li>reCAPTCHA: <strong>OFF</strong> — conflitua com fetch JSON</li>
+          <li>Spam filter: ON</li>
+          <li>Email de confirmação ao utilizador: opcional mas recomendado</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step amber" id="s-form2">
+      <div class="step-header" onclick="toggleStep('s-form2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">Código do formulário — template padrão</div>
+          <div class="step-desc">Com anti-spam, rate limit e honeypot — sempre.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="codeblock"><span class="cm">&lt;!-- HTML --&gt;</span>
+&lt;form id=<span class="s">"contactForm"</span> action=<span class="s">"https://formspree.io/f/[ID]"</span> method=<span class="s">"POST"</span>&gt;
+  <span class="cm">&lt;!-- Honeypot anti-bot --&gt;</span>
+  &lt;input type=<span class="s">"text"</span> name=<span class="s">"_gotcha"</span> style=<span class="s">"display:none"</span>&gt;
+
+  &lt;input type=<span class="s">"text"</span> name=<span class="s">"nome"</span> placeholder=<span class="s">"Nome"</span> required&gt;
+  &lt;input type=<span class="s">"tel"</span> name=<span class="s">"telefone"</span> placeholder=<span class="s">"Telefone"</span>&gt;
+  &lt;input type=<span class="s">"email"</span> name=<span class="s">"email"</span> placeholder=<span class="s">"Email"</span> required&gt;
+  &lt;textarea name=<span class="s">"mensagem"</span> placeholder=<span class="s">"Mensagem"</span> required&gt;&lt;/textarea&gt;
+  &lt;button type=<span class="s">"submit"</span> class=<span class="s">"form-btn"</span>&gt;Enviar&lt;/button&gt;
+
+  &lt;div id=<span class="s">"formSuccess"</span> style=<span class="s">"display:none"</span>&gt;
+    Mensagem enviada! Respondemos em 24h.
+  &lt;/div&gt;
+&lt;/form&gt;</div>
+        <div class="codeblock"><span class="cm">// JavaScript — no bloco script único no final do body</span>
+(<span class="k">function</span>() {
+  <span class="k">var</span> form = document.getElementById(<span class="s">'contactForm'</span>);
+  <span class="k">var</span> loadTime = Date.now();
+  <span class="k">if</span> (!form) <span class="k">return</span>;
+  <span class="k">var</span> lastSubmit = 0;
+
+  form.addEventListener(<span class="s">'submit'</span>, <span class="k">function</span>(e) {
+    e.preventDefault();
+    <span class="k">var</span> now = Date.now();
+    <span class="cm">// Rate limit: 30s entre envios</span>
+    <span class="k">if</span> (now - lastSubmit &lt; 30000) { alert(<span class="s">'Aguarda 30 segundos.'</span>); <span class="k">return</span>; }
+    <span class="cm">// Bot check: preencheu em menos de 3s</span>
+    <span class="k">if</span> (now - loadTime &lt; 3000) { <span class="k">return</span>; }
+    lastSubmit = now;
+    <span class="k">var</span> btn = form.querySelector(<span class="s">'.form-btn'</span>);
+    btn.disabled = <span class="k">true</span>; btn.style.opacity = <span class="s">'.6'</span>;
+    <span class="k">var</span> data = {};
+    <span class="k">new</span> FormData(form).forEach(<span class="k">function</span>(v,k) { data[k]=v; });
+    fetch(form.action, {
+      method: <span class="s">'POST'</span>,
+      body: JSON.stringify(data),
+      headers: { <span class="s">'Accept'</span>: <span class="s">'application/json'</span>, <span class="s">'Content-Type'</span>: <span class="s">'application/json'</span> }
+    }).then(<span class="k">function</span>(r) {
+      <span class="k">if</span> (r.ok) {
+        form.reset();
+        document.getElementById(<span class="s">'formSuccess'</span>).style.display = <span class="s">'block'</span>;
+        btn.style.display = <span class="s">'none'</span>;
+      } <span class="k">else</span> {
+        btn.disabled = <span class="k">false</span>; btn.style.opacity = <span class="s">'1'</span>;
+        alert(<span class="s">'Erro ao enviar. Tenta novamente.'</span>);
+      }
+    }).catch(<span class="k">function</span>() {
+      btn.disabled = <span class="k">false</span>; btn.style.opacity = <span class="s">'1'</span>;
+    });
+  });
+})();</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 6 ═══ -->
+  <div class="phase" id="phase6">
+    <div class="phase-header">
+      <div class="phase-num crimson">07</div>
+      <div class="phase-info">
+        <div class="phase-title">DEPLOY GITHUB PAGES</div>
+        <div class="phase-sub">Publicar e confirmar antes de ligar o domínio</div>
+      </div>
+      <div class="phase-time">~15 min</div>
+    </div>
+
+    <div class="step crimson" id="s-deploy1">
+      <div class="step-header" onclick="toggleStep('s-deploy1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Ficheiros a fazer upload</div>
+          <div class="step-desc">Verificar que todos os ficheiros obrigatórios estão presentes antes de fazer push.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> index.html</label>
+          <label class="check-item"><input type="checkbox"> privacidade.html</label>
+          <label class="check-item"><input type="checkbox"> termos.html</label>
+          <label class="check-item"><input type="checkbox"> CNAME (com domínio do cliente)</label>
+          <label class="check-item"><input type="checkbox"> robots.txt</label>
+          <label class="check-item"><input type="checkbox"> sitemap.xml</label>
+          <label class="check-item"><input type="checkbox"> manifest.json</label>
+          <label class="check-item"><input type="checkbox"> assets/img/og-image.png (1200×630)</label>
+          <label class="check-item"><input type="checkbox"> assets/img/ (todas as imagens em WebP)</label>
+        </div>
+        <div class="box box-tip">
+          <span class="box-icon">💡</span>
+          <div>O ficheiro <strong>CNAME</strong> é um ficheiro de texto simples sem extensão, com apenas o domínio dentro: <code>ritamargo.pt</code>. Sem https://, sem www, sem barra final.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step crimson" id="s-deploy2">
+      <div class="step-header" onclick="toggleStep('s-deploy2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">Registos DNS do GitHub Pages</div>
+          <div class="step-desc">Estes 4 registos A + 1 CNAME são sempre iguais — para todos os clientes.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tipo</th><th>Nome</th><th>Valor</th><th>Proxy CF</th></tr></thead>
+            <tbody>
+              <tr><td>A</td><td>@</td><td>185.199.108.153</td><td><span class="ok">Proxied</span></td></tr>
+              <tr><td>A</td><td>@</td><td>185.199.109.153</td><td><span class="ok">Proxied</span></td></tr>
+              <tr><td>A</td><td>@</td><td>185.199.110.153</td><td><span class="ok">Proxied</span></td></tr>
+              <tr><td>A</td><td>@</td><td>185.199.111.153</td><td><span class="ok">Proxied</span></td></tr>
+              <tr><td>CNAME</td><td>www</td><td>volvara.github.io</td><td><span class="ok">Proxied</span></td></tr>
+              <tr><td>MX</td><td>@</td><td>[servidor email cliente]</td><td><span class="warn">DNS only</span></td></tr>
+              <tr><td>TXT</td><td>@</td><td>[SPF do email cliente]</td><td><span class="warn">DNS only</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div>Registos MX e TXT (email) <strong>nunca</strong> com proxy Cloudflare — DNS only. O proxy Cloudflare só para registos A e CNAME do site.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 7 ═══ -->
+  <div class="phase" id="phase7">
+    <div class="phase-header">
+      <div class="phase-num green">08</div>
+      <div class="phase-info">
+        <div class="phase-title">DOMÍNIO & DNS</div>
+        <div class="phase-sub">Registar domínio e apontar para GitHub Pages via Cloudflare</div>
+      </div>
+      <div class="phase-time">~1h (+ propagação)</div>
+    </div>
+
+    <div class="step green" id="s-dns1">
+      <div class="step-header" onclick="toggleStep('s-dns1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Registar domínio</div>
+          <div class="step-desc">O domínio é sempre do cliente — nunca da Volvara.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list green">
+          <li><strong>.pt</strong> — registar em amen.pt, namecheap.com, ou registar.pt (FCCN)</li>
+          <li><strong>.com</strong> — registar em namecheap.com ou cloudflare.com/registrar (sem markup)</li>
+          <li>Credenciais de acesso ao registrar ficam com o cliente — <strong>nunca</strong> com a Volvara</li>
+          <li>Auto-renovação sempre activada</li>
+          <li>Domínio registado em nome do cliente, NIF do cliente</li>
+        </ul>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div><strong>Regra de ouro:</strong> "O domínio é sempre do cliente." Se a relação comercial terminar, o cliente sai com o site e o domínio intactos. Nunca criar dependência.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step green" id="s-dns2">
+      <div class="step-header" onclick="toggleStep('s-dns2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">Fluxo completo: Registrar → Cloudflare → GitHub</div>
+          <div class="step-desc">Processo em 4 etapas — sempre nesta ordem.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list green">
+          <li><strong>1.</strong> Adicionar domínio ao Cloudflare (dash.cloudflare.com → Add a domain)</li>
+          <li><strong>2.</strong> Confirmar que os registos A e CNAME do GitHub estão no Cloudflare DNS</li>
+          <li><strong>3.</strong> Confirmar que registos MX e TXT do email estão no Cloudflare (DNS only)</li>
+          <li><strong>4.</strong> Mudar nameservers no registrar para os do Cloudflare</li>
+          <li><strong>5.</strong> Aguardar propagação (15min–2h) — verificar em dnschecker.org</li>
+          <li><strong>6.</strong> Quando Cloudflare mostrar "Active" → configurar Email Obfuscation OFF + SSL Full</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 8 ═══ -->
+  <div class="phase" id="phase8">
+    <div class="phase-header">
+      <div class="phase-num blue">09</div>
+      <div class="phase-info">
+        <div class="phase-title">CLOUDFLARE — CONFIGURAÇÃO</div>
+        <div class="phase-sub">Definições obrigatórias após activação</div>
+      </div>
+      <div class="phase-time">~20 min</div>
+    </div>
+
+    <div class="step blue" id="s-cf1">
+      <div class="step-header" onclick="toggleStep('s-cf1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Checklist Cloudflare pós-activação</div>
+          <div class="step-desc">Fazer nesta ordem após o domínio ficar Active.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Definição</th><th>Caminho</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>SSL/TLS Mode</td><td>SSL/TLS → Overview</td><td><span class="ok">Full</span> (não Strict)</td></tr>
+              <tr><td>Email Obfuscation</td><td>Security → Scrape Shield</td><td><span class="ok">OFF</span></td></tr>
+              <tr><td>Always Use HTTPS</td><td>SSL/TLS → Edge Certificates</td><td><span class="ok">ON</span></td></tr>
+              <tr><td>Minimum TLS</td><td>SSL/TLS → Edge Certificates</td><td><span class="ok">TLS 1.2</span></td></tr>
+              <tr><td>Brotli</td><td>Speed → Optimization</td><td><span class="ok">ON</span></td></tr>
+              <tr><td>Proxy nos A/CNAME</td><td>DNS → Records</td><td><span class="ok">Nuvem laranja</span></td></tr>
+              <tr><td>Proxy no MX/TXT</td><td>DNS → Records</td><td><span class="bad">DNS only (cinzento)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box box-warn">
+          <span class="box-icon">⚠️</span>
+          <div><strong>SSL Full vs Full (Strict):</strong> GitHub Pages usa certificado auto-assinado. Full (Strict) causa erro 526. Usar sempre <strong>Full</strong> sem Strict.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 9 ═══ -->
+  <div class="phase" id="phase9">
+    <div class="phase-header">
+      <div class="phase-num purple">10</div>
+      <div class="phase-info">
+        <div class="phase-title">TESTES & QA</div>
+        <div class="phase-sub">Antes de entregar ao cliente — testar tudo</div>
+      </div>
+      <div class="phase-time">~30 min</div>
+    </div>
+
+    <div class="step purple" id="s-qa1">
+      <div class="step-header" onclick="toggleStep('s-qa1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Checklist de testes obrigatórios</div>
+          <div class="step-desc">Só entrega depois de todos ✅.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <h4>Funcionalidade</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> Site abre em volvara.pt/ops e no domínio do cliente</label>
+          <label class="check-item"><input type="checkbox"> www.dominio.pt redireciona para dominio.pt</label>
+          <label class="check-item"><input type="checkbox"> HTTPS activo (cadeado verde)</label>
+          <label class="check-item"><input type="checkbox"> Formulário envia email ao cliente</label>
+          <label class="check-item"><input type="checkbox"> Email do cliente visível no site (não obfuscado)</label>
+          <label class="check-item"><input type="checkbox"> Todos os links funcionam (sem 404)</label>
+          <label class="check-item"><input type="checkbox"> Todas as imagens carregam</label>
+        </div>
+        <h4>Mobile</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> Layout correcto em 375px (iPhone SE)</label>
+          <label class="check-item"><input type="checkbox"> Layout correcto em 390px (iPhone 14)</label>
+          <label class="check-item"><input type="checkbox"> Layout correcto em 768px (tablet)</label>
+          <label class="check-item"><input type="checkbox"> Texto legível sem zoom</label>
+          <label class="check-item"><input type="checkbox"> Botões e links com área de toque ≥44px</label>
+        </div>
+        <h4>Performance (PageSpeed Insights)</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> Mobile score ≥ 80</label>
+          <label class="check-item"><input type="checkbox"> Desktop score ≥ 90</label>
+          <label class="check-item"><input type="checkbox"> LCP &lt; 2.5s</label>
+          <label class="check-item"><input type="checkbox"> CLS &lt; 0.1</label>
+        </div>
+        <h4>SEO & Social</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> og:image aparece ao partilhar no WhatsApp</label>
+          <label class="check-item"><input type="checkbox"> Twitter Card Validator sem erros</label>
+          <label class="check-item"><input type="checkbox"> robots.txt acessível em dominio.pt/robots.txt</label>
+          <label class="check-item"><input type="checkbox"> sitemap.xml acessível em dominio.pt/sitemap.xml</label>
+          <label class="check-item"><input type="checkbox"> Schema.org validado em schema.org/SchemaValidator</label>
+          <label class="check-item"><input type="checkbox"> Google Search Console — propriedade adicionada e sitemap submetido</label>
+        </div>
+        <h4>Ferramentas</h4>
+        <ul class="rule-list purple">
+          <li>PageSpeed Insights: <code>pagespeed.web.dev</code></li>
+          <li>Schema Validator: <code>validator.schema.org</code></li>
+          <li>Twitter Cards: <code>cards-dev.twitter.com/validator</code></li>
+          <li>Facebook Debugger: <code>developers.facebook.com/tools/debug</code></li>
+          <li>DNS Checker: <code>dnschecker.org</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 10 ═══ -->
+  <div class="phase" id="phase10">
+    <div class="phase-header">
+      <div class="phase-num amber">11</div>
+      <div class="phase-info">
+        <div class="phase-title">ENTREGA AO CLIENTE</div>
+        <div class="phase-sub">O que enviar e como apresentar</div>
+      </div>
+      <div class="phase-time">~15 min</div>
+    </div>
+
+    <div class="step amber" id="s-entrega1">
+      <div class="step-header" onclick="toggleStep('s-entrega1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Documento de entrega</div>
+          <div class="step-desc">Enviar por email ao cliente — sempre.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list">
+          <li>URL do site live</li>
+          <li>Credenciais do domínio (registrar) — guardar também no Ops Dashboard</li>
+          <li>Como pedir alterações (email go@volvara.pt)</li>
+          <li>O que está incluído no plano (actualizações, suporte)</li>
+          <li>Data da próxima factura</li>
+          <li>Como cancelar (sem penalidade, 30 dias de aviso)</li>
+        </ul>
+        <div class="box box-tip">
+          <span class="box-icon">💡</span>
+          <div><strong>Pedir review imediatamente na entrega</strong> — enquanto o cliente está entusiasmado. Enviar link directo para Google Maps review ou Facebook. 30 dias depois: follow-up para segunda review.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step amber" id="s-entrega2">
+      <div class="step-header" onclick="toggleStep('s-entrega2')">
+        <div class="step-n">02</div>
+        <div class="step-info">
+          <div class="step-title">Registar no Ops Dashboard</div>
+          <div class="step-desc">Nada existe se não estiver no CRM.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list">
+          <li>Mover lead de "Fechado" para <strong>Clientes</strong></li>
+          <li>Preencher: plano, mensalidade, domínio, data início, próximo contacto (+30 dias)</li>
+          <li>Criar tarefa: "Follow-up review [cliente]" com prazo 30 dias</li>
+          <li>Registar pagamento em Contabilidade (setup + 1ª mensalidade)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ PHASE 11 ═══ -->
+  <div class="phase" id="phase11">
+    <div class="phase-header">
+      <div class="phase-num muted">12</div>
+      <div class="phase-info">
+        <div class="phase-title">MANUTENÇÃO MENSAL</div>
+        <div class="phase-sub">O que fazer todos os meses por cada cliente activo</div>
+      </div>
+      <div class="phase-time">mensal</div>
+    </div>
+
+    <div class="step muted" id="s-manut1">
+      <div class="step-header" onclick="toggleStep('s-manut1')">
+        <div class="step-n">01</div>
+        <div class="step-info">
+          <div class="step-title">Rotina mensal por cliente</div>
+          <div class="step-desc">Incluído em todos os planos Presença e Renovação.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list">
+          <li>Verificar que o site está online e sem erros</li>
+          <li>Actualizar conteúdo pedido pelo cliente (textos, promoções, horários)</li>
+          <li>Verificar formulário de contacto (enviar teste)</li>
+          <li>Verificar que domínio não está perto de expirar (alerta 60 dias antes)</li>
+          <li>Relatório de visitas do Google Search Console (plano Presença)</li>
+          <li>Google Business: 1–2 posts, responder reviews (addon €99/mês)</li>
+          <li>Registar mensalidade recebida no Ops Dashboard</li>
+          <li>Actualizar "próximo contacto" no CRM para +30 dias</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin: 4rem 0 3rem;">
+
+  <!-- ═══ REFERÊNCIA STACK ═══ -->
+  <div class="phase" id="ref-stack">
+    <div class="phase-header">
+      <div class="phase-num amber">★</div>
+      <div class="phase-info">
+        <div class="phase-title">STACK TÉCNICA</div>
+        <div class="phase-sub">Tecnologias standard Volvara — não desviar sem razão</div>
+      </div>
+    </div>
+
+    <div class="step amber open" id="s-stack1">
+      <div class="step-header" onclick="toggleStep('s-stack1')">
+        <div class="step-n">—</div>
+        <div class="step-info">
+          <div class="step-title">Stack padrão</div>
+          <div class="step-desc">Leve, rápido, sem dependências, fácil de manter.</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Camada</th><th>Tecnologia</th><th>Porquê</th></tr></thead>
+            <tbody>
+              <tr><td>Hosting</td><td>GitHub Pages</td><td>Grátis, SSL automático, CDN global</td></tr>
+              <tr><td>CDN / Proxy</td><td>Cloudflare (free)</td><td>Performance, segurança, DNS</td></tr>
+              <tr><td>HTML</td><td>Vanilla HTML5</td><td>Sem build step, sem dependências</td></tr>
+              <tr><td>CSS</td><td>Vanilla CSS + Variables</td><td>Sem frameworks, ficheiro único</td></tr>
+              <tr><td>JS</td><td>Vanilla ES5/ES6</td><td>Sem frameworks, compatibilidade máxima</td></tr>
+              <tr><td>Formulários</td><td>Formspree</td><td>Grátis até 50/mês, sem backend</td></tr>
+              <tr><td>Imagens</td><td>WebP</td><td>30–40% mais leve que JPEG</td></tr>
+              <tr><td>Fontes</td><td>Google Fonts CDN</td><td>Cache global, fácil de usar</td></tr>
+              <tr><td>Analytics</td><td>Google Search Console</td><td>Grátis, sem cookies</td></tr>
+              <tr><td>Domínios .pt</td><td>Amen.pt</td><td>Registrar PT de referência</td></tr>
+              <tr><td>Domínios .com</td><td>Cloudflare Registrar</td><td>Sem markup, preço de custo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ REGRAS DE OURO ═══ -->
+  <div class="phase" id="ref-regras">
+    <div class="phase-header">
+      <div class="phase-num amber">★</div>
+      <div class="phase-info">
+        <div class="phase-title">REGRAS DE OURO</div>
+        <div class="phase-sub">Princípios que nunca se violam</div>
+      </div>
+    </div>
+
+    <div class="step amber open" id="s-regras">
+      <div class="step-header" onclick="toggleStep('s-regras')">
+        <div class="step-n">—</div>
+        <div class="step-info">
+          <div class="step-title">As 10 regras</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <ul class="rule-list">
+          <li><strong>Demo antes de pagar.</strong> O cliente vê o site completo antes de qualquer compromisso financeiro.</li>
+          <li><strong>Domínio sempre do cliente.</strong> Nunca criar dependência. Cliente sai com tudo intacto.</li>
+          <li><strong>Imagens em ficheiros externos.</strong> Nunca base64 para conteúdo — excepto favicons e logos de pagamento.</li>
+          <li><strong>Um script block no final do body.</strong> Tudo o que é JS num único bloco, sem inline handlers.</li>
+          <li><strong>Todo o JS com null-check.</strong> <code>if (!el) return;</code> — nunca assumir que o elemento existe.</li>
+          <li><strong>Código mobile-first.</strong> Testar em 375px antes de qualquer outra coisa.</li>
+          <li><strong>Schema.org em todos os sites.</strong> LocalBusiness completo com morada, horário, telefone.</li>
+          <li><strong>Email obfuscation OFF no Cloudflare.</strong> Sempre. Quebra emails visíveis no site.</li>
+          <li><strong>SSL Full (não Strict) no Cloudflare + GitHub.</strong> Strict causa erro 526.</li>
+          <li><strong>Tudo no CRM.</strong> Se não está no Ops Dashboard, não existe.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CHECKLIST FINAL ═══ -->
+  <div class="phase" id="ref-checklist">
+    <div class="phase-header">
+      <div class="phase-num green">★</div>
+      <div class="phase-info">
+        <div class="phase-title">CHECKLIST FINAL DE ENTREGA</div>
+        <div class="phase-sub">Confirmar tudo antes de enviar ao cliente</div>
+      </div>
+    </div>
+
+    <div class="step green open" id="s-checklist">
+      <div class="step-header" onclick="toggleStep('s-checklist')">
+        <div class="step-n">—</div>
+        <div class="step-info">
+          <div class="step-title">40 pontos de verificação</div>
+        </div>
+        <div class="step-toggle">▼</div>
+      </div>
+      <div class="step-body">
+        <h4>Código</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> HTML5 semântico (header, nav, main, section, footer)</label>
+          <label class="check-item"><input type="checkbox"> Um único H1 com keyword principal</label>
+          <label class="check-item"><input type="checkbox"> Todos os img com alt e loading=lazy</label>
+          <label class="check-item"><input type="checkbox"> CSS Variables no :root</label>
+          <label class="check-item"><input type="checkbox"> JS em bloco único no final do body</label>
+          <label class="check-item"><input type="checkbox"> Sem console.log em produção</label>
+        </div>
+        <h4>Head & Meta</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> title com keyword + cidade</label>
+          <label class="check-item"><input type="checkbox"> meta description 155–160 chars</label>
+          <label class="check-item"><input type="checkbox"> canonical correcto</label>
+          <label class="check-item"><input type="checkbox"> og:image URL absoluta 1200×630</label>
+          <label class="check-item"><input type="checkbox"> twitter:image presente</label>
+          <label class="check-item"><input type="checkbox"> Schema.org LocalBusiness completo</label>
+          <label class="check-item"><input type="checkbox"> manifest.json linkado</label>
+          <label class="check-item"><input type="checkbox"> favicons presentes (16, 32, 180, 192)</label>
+        </div>
+        <h4>Ficheiros</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> robots.txt (bloqueia /admin, /ops)</label>
+          <label class="check-item"><input type="checkbox"> sitemap.xml com todas as páginas</label>
+          <label class="check-item"><input type="checkbox"> manifest.json com cores e ícones correctos</label>
+          <label class="check-item"><input type="checkbox"> CNAME com domínio correcto</label>
+          <label class="check-item"><input type="checkbox"> privacidade.html com NIF do cliente</label>
+          <label class="check-item"><input type="checkbox"> termos.html com NIF do cliente</label>
+          <label class="check-item"><input type="checkbox"> Imagens todas em WebP em assets/img/</label>
+        </div>
+        <h4>Formulário</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> Formspree ID correcto</label>
+          <label class="check-item"><input type="checkbox"> Email destino é o do cliente</label>
+          <label class="check-item"><input type="checkbox"> reCAPTCHA OFF no Formspree</label>
+          <label class="check-item"><input type="checkbox"> Honeypot presente</label>
+          <label class="check-item"><input type="checkbox"> Rate limit 30s no JS</label>
+          <label class="check-item"><input type="checkbox"> Teste de envio confirmado</label>
+        </div>
+        <h4>DNS & Cloudflare</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> 4 registos A GitHub com proxy laranja</label>
+          <label class="check-item"><input type="checkbox"> CNAME www → volvara.github.io com proxy laranja</label>
+          <label class="check-item"><input type="checkbox"> MX e TXT do email DNS only</label>
+          <label class="check-item"><input type="checkbox"> Nameservers do registrar apontam para Cloudflare</label>
+          <label class="check-item"><input type="checkbox"> Cloudflare status: Active</label>
+          <label class="check-item"><input type="checkbox"> SSL: Full (não Strict)</label>
+          <label class="check-item"><input type="checkbox"> Email Obfuscation: OFF</label>
+          <label class="check-item"><input type="checkbox"> Always HTTPS: ON</label>
+        </div>
+        <h4>Qualidade</h4>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox"> PageSpeed Mobile ≥ 80</label>
+          <label class="check-item"><input type="checkbox"> Schema.org sem erros</label>
+          <label class="check-item"><input type="checkbox"> og:image visível no WhatsApp</label>
+          <label class="check-item"><input type="checkbox"> Mobile 375px sem overflow</label>
+          <label class="check-item"><input type="checkbox"> Search Console: sitemap submetido</label>
+          <label class="check-item"><input type="checkbox"> Cliente registado no Ops Dashboard</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+function toggleStep(id) {
+  var el = document.getElementById(id);
+  el.classList.toggle('open');
+}
+
+function scrollTo(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Update active sidebar link
+  document.querySelectorAll('.sb-link').forEach(function(l) { l.classList.remove('active'); });
+  event.target.classList.add('active');
+}
+
+function doSearch(q) {
+  var steps = document.querySelectorAll('.step');
+  if (!q) {
+    steps.forEach(function(s) { s.style.display = ''; });
+    // Clear highlights
+    document.querySelectorAll('.highlight').forEach(function(h) {
+      h.outerHTML = h.innerHTML;
+    });
+    return;
+  }
+  var ql = q.toLowerCase();
+  steps.forEach(function(s) {
+    var text = s.textContent.toLowerCase();
+    s.style.display = text.includes(ql) ? '' : 'none';
+    if (text.includes(ql)) s.classList.add('open');
+  });
+}
+
+// Sidebar active on scroll
+window.addEventListener('scroll', function() {
+  var phases = document.querySelectorAll('.phase[id]');
+  var links = document.querySelectorAll('.sb-link');
+  var scrollY = window.scrollY + 100;
+  var current = '';
+  phases.forEach(function(p) {
+    if (p.offsetTop <= scrollY) current = p.id;
+  });
+  links.forEach(function(l) {
+    l.classList.remove('active');
+    if (l.getAttribute('onclick') && l.getAttribute('onclick').includes(current)) {
+      l.classList.add('active');
+    }
+  });
+});
+</script>
+</body>
+</html>

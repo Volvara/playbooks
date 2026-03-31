@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Vizro — Guia de Estudo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #080808;
+  --gray: #111;
+  --gray2: #1a1a1a;
+  --gray3: #252525;
+  --amber: #FFB020;
+  --amber-d: #D99510;
+  --electric: #1E90FF;
+  --white: #F2EEE7;
+  --muted: #666;
+  --green: #2ECC71;
+  --display: 'Bebas Neue', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Instrument Serif', serif;
+  --progress: 0%;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  padding-bottom: 100px;
+}
+
+/* ── PROGRESS BAR ── */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--amber);
+  width: var(--progress);
+  z-index: 1000;
+  transition: width .3s ease;
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 99;
+  background: rgba(8,8,8,.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gray3);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  letter-spacing: .08em;
+  color: var(--white);
+}
+.logo .o { color: transparent; -webkit-text-stroke: 1.5px var(--amber); }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.score-badge {
+  font-size: .65rem;
+  letter-spacing: .1em;
+  color: var(--amber);
+  border: 1px solid rgba(255,176,32,.3);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 36px 20px 28px;
+  border-bottom: 1px solid var(--gray3);
+  background: linear-gradient(180deg, var(--gray) 0%, var(--black) 100%);
+}
+.hero-label {
+  font-size: .6rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-label::before { content: ''; width: 20px; height: 1px; background: var(--amber); }
+.hero h1 {
+  font-family: var(--display);
+  font-size: 2.8rem;
+  letter-spacing: .04em;
+  line-height: .92;
+  color: var(--white);
+  margin-bottom: 14px;
+}
+.hero h1 span { color: var(--amber); }
+.hero p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: .95rem;
+  color: rgba(242,238,231,.5);
+  line-height: 1.7;
+  max-width: 340px;
+}
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--gray3);
+  border-top: 1px solid var(--gray3);
+  border-bottom: 1px solid var(--gray3);
+  margin-bottom: 0;
+}
+.stat {
+  background: var(--gray2);
+  padding: 16px 12px;
+  text-align: center;
+}
+.stat-n {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  color: var(--amber);
+  line-height: 1;
+}
+.stat-l {
+  font-size: .55rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ── CHAPTER NAV ── */
+.chapter-nav {
+  padding: 20px 20px 0;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chapter-nav::-webkit-scrollbar { display: none; }
+.chapter-pill {
+  flex-shrink: 0;
+  font-size: .6rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--gray3);
+  padding: 6px 14px;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.chapter-pill:hover,
+.chapter-pill.active { color: var(--amber); border-color: rgba(255,176,32,.4); }
+
+/* ── CHAPTERS ── */
+.chapter {
+  margin: 28px 0 0;
+  border-top: 1px solid var(--gray3);
+}
+.chapter-header {
+  padding: 20px 20px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.chapter-num {
+  font-family: var(--display);
+  font-size: 2.2rem;
+  color: rgba(255,176,32,.15);
+  line-height: 1;
+  flex-shrink: 0;
+  transition: color .3s;
+}
+.chapter.open .chapter-num { color: var(--amber); }
+.chapter-title-wrap { flex: 1; }
+.chapter-title {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  letter-spacing: .06em;
+  color: var(--white);
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+.chapter-sub {
+  font-size: .65rem;
+  letter-spacing: .1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.chapter-arrow {
+  font-size: 1.1rem;
+  color: var(--muted);
+  transition: transform .3s, color .3s;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+.chapter.open .chapter-arrow { transform: rotate(90deg); color: var(--amber); }
+
+.chapter-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.chapter.open .chapter-body { max-height: 9999px; }
+.chapter-inner { padding: 0 20px 28px; }
+
+/* ── CONTENT BLOCKS ── */
+.section-label {
+  font-size: .58rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: 24px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; max-width: 40px; height: 1px; background: var(--gray3); }
+
+p.body-text {
+  font-size: .88rem;
+  line-height: 1.85;
+  color: rgba(242,238,231,.7);
+  margin-bottom: 12px;
+}
+p.body-text strong { color: var(--white); font-weight: 500; }
+p.body-text em {
+  font-family: var(--serif);
+  font-style: italic;
+  color: rgba(242,238,231,.55);
+}
+
+/* ── CALLOUT ── */
+.callout {
+  background: var(--gray2);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 4px 4px 0;
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.callout.blue { border-color: var(--electric); }
+.callout.green { border-color: var(--green); }
+.callout-label {
+  font-size: .55rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+.callout.blue .callout-label { color: var(--electric); }
+.callout.green .callout-label { color: var(--green); }
+.callout p {
+  font-size: .85rem;
+  line-height: 1.75;
+  color: rgba(242,238,231,.75);
+}
+.callout p strong { color: var(--white); }
+
+/* ── COMPARISON ── */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--gray3);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.compare-col { background: var(--gray2); padding: 14px; }
+.compare-head {
+  font-size: .6rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gray3);
+}
+.compare-head.bad { color: #e05555; }
+.compare-head.good { color: var(--green); }
+.compare-col p {
+  font-size: .82rem;
+  line-height: 1.7;
+  color: rgba(242,238,231,.6);
+}
+
+/* ── SERVICE CARD ── */
+.service-card {
+  background: var(--gray2);
+  border: 1px solid var(--gray3);
+  border-radius: 6px;
+  padding: 18px;
+  margin: 14px 0;
+  transition: border-color .25s;
+}
+.service-card.featured { border-color: rgba(255,176,32,.5); }
+.service-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.service-name {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  letter-spacing: .08em;
+  color: var(--white);
+}
+.service-pill {
+  font-size: .52rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  background: var(--amber);
+  color: var(--black);
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.service-price {
+  font-family: var(--display);
+  font-size: 2rem;
+  color: var(--amber);
+  letter-spacing: .04em;
+  line-height: 1;
+}
+.service-price-sub {
+  font-size: .6rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.service-desc {
+  font-size: .82rem;
+  color: rgba(242,238,231,.55);
+  line-height: 1.7;
+  margin: 10px 0 14px;
+  font-family: var(--serif);
+  font-style: italic;
+}
+.service-items { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.service-items li {
+  font-size: .8rem;
+  color: rgba(242,238,231,.65);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+.service-items li::before { content: '→'; color: var(--amber); flex-shrink: 0; }
+.service-items li.na { color: var(--gray3); }
+.service-items li.na::before { content: '—'; color: var(--gray3); }
+
+/* ── ADDON GRID ── */
+.addon-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0;
+}
+.addon-card {
+  background: var(--gray2);
+  border: 1px solid var(--gray3);
+  border-radius: 6px;
+  padding: 14px;
+}
+.addon-name {
+  font-size: .62rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.addon-price {
+  font-family: var(--display);
+  font-size: 1.4rem;
+  color: var(--white);
+  letter-spacing: .04em;
+  line-height: 1;
+}
+.addon-price .mo { font-size: .75rem; }
+.addon-sub {
+  font-size: .65rem;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* ── TASK LIST ── */
+.task-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--gray2);
+  border: 1px solid var(--gray3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.task.done {
+  background: rgba(46,204,113,.06);
+  border-color: rgba(46,204,113,.25);
+}
+.task-check {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--gray3);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+  margin-top: 1px;
+}
+.task.done .task-check {
+  background: var(--green);
+  border-color: var(--green);
+}
+.task-check-icon {
+  font-size: .7rem;
+  color: var(--black);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.task.done .task-check-icon { opacity: 1; }
+.task-text {
+  font-size: .83rem;
+  line-height: 1.6;
+  color: rgba(242,238,231,.7);
+  flex: 1;
+}
+.task.done .task-text {
+  color: rgba(242,238,231,.35);
+  text-decoration: line-through;
+  text-decoration-color: rgba(46,204,113,.4);
+}
+.task-tag {
+  font-size: .55rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--amber);
+  border: 1px solid rgba(255,176,32,.25);
+  padding: 2px 7px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ── TOOL CARD ── */
+.tool-card {
+  background: var(--gray2);
+  border: 1px solid var(--gray3);
+  border-radius: 6px;
+  padding: 16px;
+  margin: 10px 0;
+}
+.tool-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.tool-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--gray3);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.tool-name {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  letter-spacing: .06em;
+  color: var(--white);
+}
+.tool-cost {
+  font-size: .62rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-top: 2px;
+}
+.tool-desc {
+  font-size: .82rem;
+  color: rgba(242,238,231,.6);
+  line-height: 1.75;
+}
+.tool-desc strong { color: var(--white); }
+
+/* ── FLOW DIAGRAM ── */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 16px 0;
+}
+.flow-step {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+.flow-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 32px;
+  flex-shrink: 0;
+}
+.flow-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+.flow-connector {
+  width: 1px;
+  flex: 1;
+  background: var(--gray3);
+  min-height: 20px;
+}
+.flow-step:last-child .flow-connector { display: none; }
+.flow-content {
+  padding-bottom: 20px;
+  flex: 1;
+}
+.flow-title {
+  font-family: var(--display);
+  font-size: 1rem;
+  letter-spacing: .06em;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.flow-sub {
+  font-size: .78rem;
+  color: rgba(242,238,231,.5);
+  line-height: 1.6;
+}
+.flow-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.flow-tool-tag {
+  font-size: .58rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--electric);
+  border: 1px solid rgba(30,144,255,.25);
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+
+/* ── OBJECTIONS ── */
+.objection {
+  background: var(--gray2);
+  border: 1px solid var(--gray3);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.objection-q {
+  padding: 14px 16px;
+  font-size: .85rem;
+  color: rgba(242,238,231,.5);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+.objection-q::before { content: '🤔'; margin-right: 4px; flex-shrink: 0; }
+.objection-arrow {
+  font-size: .9rem;
+  color: var(--muted);
+  transition: transform .3s;
+  flex-shrink: 0;
+}
+.objection.open .objection-arrow { transform: rotate(90deg); }
+.objection-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s ease;
+}
+.objection.open .objection-a { max-height: 300px; }
+.objection-a-inner {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--gray3);
+  padding-top: 14px;
+}
+.objection-a-inner p {
+  font-size: .85rem;
+  line-height: 1.8;
+  color: rgba(242,238,231,.75);
+}
+.objection-a-inner p::before { content: '💬 '; }
+
+/* ── QUIZ ── */
+.quiz-card {
+  background: var(--gray2);
+  border: 1px solid var(--gray3);
+  border-radius: 6px;
+  padding: 18px;
+  margin: 14px 0;
+}
+.quiz-q {
+  font-size: .9rem;
+  color: var(--white);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.quiz-q .qnum {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  color: var(--amber);
+  margin-right: 8px;
+}
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-option {
+  padding: 11px 14px;
+  background: var(--gray3);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: .83rem;
+  color: rgba(242,238,231,.7);
+  cursor: pointer;
+  transition: all .2s;
+  text-align: left;
+  font-family: var(--mono);
+  -webkit-tap-highlight-color: transparent;
+}
+.quiz-option:active { transform: scale(.99); }
+.quiz-option.correct {
+  background: rgba(46,204,113,.12);
+  border-color: rgba(46,204,113,.4);
+  color: var(--white);
+}
+.quiz-option.wrong {
+  background: rgba(224,85,85,.1);
+  border-color: rgba(224,85,85,.3);
+  color: rgba(242,238,231,.4);
+}
+.quiz-feedback {
+  margin-top: 12px;
+  font-size: .8rem;
+  line-height: 1.7;
+  color: rgba(242,238,231,.6);
+  display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct-fb { color: var(--green); }
+.quiz-feedback.wrong-fb { color: #e05555; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(8,8,8,.97);
+  border-top: 1px solid var(--gray3);
+  padding: 12px 20px 20px;
+  display: flex;
+  gap: 8px;
+  z-index: 99;
+}
+.bnav-btn {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid var(--gray3);
+  border-radius: 6px;
+  background: var(--gray2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .65rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.bnav-btn.active {
+  background: var(--amber);
+  color: var(--black);
+  border-color: var(--amber);
+  font-weight: 500;
+}
+.bnav-btn:active { transform: scale(.97); }
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: var(--gray3);
+  margin: 20px 0;
+}
+
+/* ── HIGHLIGHT BOX ── */
+.highlight {
+  background: rgba(255,176,32,.06);
+  border: 1px solid rgba(255,176,32,.2);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.highlight p {
+  font-size: .85rem;
+  line-height: 1.75;
+  color: rgba(242,238,231,.8);
+}
+.highlight p strong { color: var(--amber); }
+
+/* ── VIEWS ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* SCROLL REVEAL */
+.r { opacity: 1; }
+.js-reveal .r { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+.js-reveal .r.on { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<header>
+  <div class="logo">VIZ<span class="o">R</span>O</div>
+  <div class="header-right">
+    <div class="score-badge" id="scoreBadge">0 / 7 ✓</div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- VIEW: ESTUDO -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="view active" id="view-estudo">
+
+  <div class="hero">
+    <div class="hero-label">Guia de Estudo</div>
+    <h1>DOMINA O<br><span>NEGÓCIO.</span></h1>
+    <p>Catálogo, stack técnico e simulação de vendas. Marca os tópicos à medida que estudas.</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n">3</div><div class="stat-l">Planos</div></div>
+    <div class="stat"><div class="stat-n">4</div><div class="stat-l">Add-ons</div></div>
+    <div class="stat"><div class="stat-n">8</div><div class="stat-l">Ferramentas</div></div>
+  </div>
+
+  <nav class="chapter-nav">
+    <a class="chapter-pill active" href="#ch1">Serviços</a>
+    <a class="chapter-pill" href="#ch2">Preços</a>
+    <a class="chapter-pill" href="#ch3">Google Business</a>
+    <a class="chapter-pill" href="#ch4">Copywriting</a>
+    <a class="chapter-pill" href="#ch5">Stack Técnico</a>
+    <a class="chapter-pill" href="#ch6">Objecções</a>
+    <a class="chapter-pill" href="#ch7">Fluxo Completo</a>
+  </nav>
+
+  <!-- ── CH1: SERVIÇOS ── -->
+  <div class="chapter open" id="ch1">
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="chapter-num">01</div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">CATÁLOGO DE SERVIÇOS</div>
+        <div class="chapter-sub">3 planos + add-ons + excluídos</div>
+      </div>
+      <div class="chapter-arrow">›</div>
+    </div>
+    <div class="chapter-body">
+      <div class="chapter-inner">
+
+        <div class="section-label">Plano 1</div>
+        <div class="service-card">
+          <div class="service-card-top">
+            <div class="service-name">STARTER</div>
+            <div></div>
+          </div>
+          <div class="service-price">€299 <span style="font-size:1rem;color:var(--muted)">+ €49/mês</span></div>
+          <div class="service-price-sub">pagamento único · depois mensalidade</div>
+          <div class="service-desc">Para quem não tem nada online. Uma página profissional, rápida, no Google.</div>
+          <ul class="service-items">
+            <li>Site de uma página</li>
+            <li>Design único (não template)</li>
+            <li>Mobile, tablet e desktop</li>
+            <li>Formulário de contacto</li>
+            <li>Domínio .pt ou .com (1 ano)</li>
+            <li>Hosting e SSL incluídos</li>
+            <li class="na">SEO avançado</li>
+            <li class="na">Google Business</li>
+          </ul>
+        </div>
+
+        <div class="section-label">Plano 2</div>
+        <div class="service-card featured">
+          <div class="service-card-top">
+            <div class="service-name">PRESENÇA</div>
+            <div class="service-pill">Mais escolhido</div>
+          </div>
+          <div class="service-price">€399 <span style="font-size:1rem;color:var(--muted)">+ €79/mês</span></div>
+          <div class="service-price-sub">pagamento único · depois mensalidade</div>
+          <div class="service-desc">Para crescer. Site completo + Google + aparecer nas pesquisas locais.</div>
+          <ul class="service-items">
+            <li>Até 5 páginas</li>
+            <li>SEO optimizado para a tua cidade</li>
+            <li>Google Business Profile incluído</li>
+            <li>Domínio + hosting (1 ano)</li>
+            <li>Actualizações mensais de conteúdo</li>
+            <li>Relatório mensal de visitas</li>
+            <li>Suporte prioritário</li>
+          </ul>
+        </div>
+
+        <div class="section-label">Plano 3</div>
+        <div class="service-card">
+          <div class="service-card-top">
+            <div class="service-name">RENOVAÇÃO</div>
+            <div></div>
+          </div>
+          <div class="service-price">€249 <span style="font-size:1rem;color:var(--muted)">+ €79/mês</span></div>
+          <div class="service-price-sub">pagamento único · depois mensalidade</div>
+          <div class="service-desc">Site antigo, lento, ou que não aparece no Google? Reconstruímos do zero.</div>
+          <ul class="service-items">
+            <li>Redesign completo</li>
+            <li>Correcção de SSL, velocidade e mobile</li>
+            <li>SEO local optimizado</li>
+            <li>Google Business revisto</li>
+            <li>Domínio mantido (o teu)</li>
+            <li>Actualizações mensais</li>
+            <li>Relatório mensal de visitas</li>
+          </ul>
+        </div>
+
+        <div class="section-label">Add-ons</div>
+        <div class="addon-grid">
+          <div class="addon-card">
+            <div class="addon-name">Google Business Setup</div>
+            <div class="addon-price">€99</div>
+            <div class="addon-sub">Configuração completa · único</div>
+          </div>
+          <div class="addon-card">
+            <div class="addon-name">Google Business Gestão</div>
+            <div class="addon-price">€59<span class="mo">/mês</span></div>
+            <div class="addon-sub">Posts + fotos + respostas</div>
+          </div>
+          <div class="addon-card">
+            <div class="addon-name">Copywriting PT+EN</div>
+            <div class="addon-price">€99</div>
+            <div class="addon-sub">Textos completos · único</div>
+          </div>
+          <div class="addon-card">
+            <div class="addon-name">Logo + Identidade</div>
+            <div class="addon-price">€149</div>
+            <div class="addon-sub">Logo, cores, tipografia · único</div>
+          </div>
+        </div>
+
+        <div class="section-label">Nunca vendes</div>
+        <div class="callout">
+          <div class="callout-label">Fora do catálogo</div>
+          <p>❌ Lojas online / e-commerce<br>❌ Gestão de Google Ads ou Meta Ads<br>❌ Publicar nas redes sociais todos os dias<br>❌ Programação à medida / apps</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CH2: PREÇOS ── -->
+  <div class="chapter" id="ch2">
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="chapter-num">02</div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">LÓGICA DE PREÇOS</div>
+        <div class="chapter-sub">Como justificar · A pergunta do "porquê mensalidade"</div>
+      </div>
+      <div class="chapter-arrow">›</div>
+    </div>
+    <div class="chapter-body">
+      <div class="chapter-inner">
+
+        <div class="section-label">A pergunta mais comum</div>
+        <p class="body-text">Quase todos os clientes vão perguntar: <strong>"Porquê pago uma vez e depois ainda pago mensalidade?"</strong></p>
+
+        <div class="callout blue">
+          <div class="callout-label">Como respondes</div>
+          <p>"O pagamento único cobre o trabalho de construção — o design e o desenvolvimento. A mensalidade cobre o hosting, o domínio, as actualizações mensais, e o suporte. É como um apartamento — pagas a entrada e depois o condomínio."</p>
+        </div>
+
+        <div class="section-label">O que cobre cada parte</div>
+        <div class="task-list">
+          <div class="task done">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text"><strong>Pagamento único</strong> — design, desenvolvimento, configuração inicial</div>
+          </div>
+          <div class="task done">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text"><strong>Mensalidade</strong> — hosting, domínio (após 1º ano), actualizações de conteúdo, suporte</div>
+          </div>
+        </div>
+
+        <div class="section-label">Proposta de valor central</div>
+        <div class="highlight">
+          <p><strong>Vês o site antes de pagar.</strong> Se não gostares, não deves nada. O risco é todo nosso.</p>
+        </div>
+
+        <div class="section-label">Comparação com alternativas</div>
+        <div class="compare">
+          <div class="compare-col">
+            <div class="compare-head bad">Wix / Squarespace</div>
+            <p>Template genérico. Tu próprio tens de construir e manter. Sem SEO local. Sem suporte humano.</p>
+          </div>
+          <div class="compare-col">
+            <div class="compare-head good">Vizro</div>
+            <p>Design único. Nós fazemos tudo. SEO optimizado. Suporte local em português.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CH3: GOOGLE BUSINESS ── -->
+  <div class="chapter" id="ch3">
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="chapter-num">03</div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">GOOGLE BUSINESS</div>
+        <div class="chapter-sub">O que é · Gestão mensal · Exemplos reais</div>
+      </div>
+      <div class="chapter-arrow">›</div>
+    </div>
+    <div class="chapter-body">
+      <div class="chapter-inner">
+
+        <div class="section-label">O que é</div>
+        <p class="body-text">É o <strong>cartão que aparece no Google</strong> quando alguém pesquisa o nome do teu negócio ou um tipo de negócio perto de si. O bloco à direita com fotos, horários, avaliações, botão "Como chegar".</p>
+
+        <div class="callout green">
+          <div class="callout-label">Se o cliente disser "já tenho isso"</div>
+          <p>"Provavelmente têm um perfil básico que ninguém gere. Um perfil activo e bem gerido tem muito mais visibilidade no Google — e os clientes confiam mais."</p>
+        </div>
+
+        <div class="section-label">O que fazes por €59/mês</div>
+
+        <div class="task-list">
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">
+              <strong>2 a 4 posts por mês</strong> — novidades, promoções, fotos novas. Aparecem directamente no Google quando alguém vê o perfil.
+            </div>
+            <div class="task-tag">Mensal</div>
+          </div>
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">
+              <strong>1 a 2 fotos novas</strong> — o cliente envia, tu carregas e organizas. Perfis com fotos actualizadas têm mais cliques.
+            </div>
+            <div class="task-tag">Mensal</div>
+          </div>
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">
+              <strong>Resposta a avaliações</strong> — positivas e negativas, em nome do negócio.
+            </div>
+            <div class="task-tag">Quando houver</div>
+          </div>
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">
+              <strong>Verificar informação</strong> — horários, telefone, link do site. O Google sugere alterações automáticas — aceitas ou rejeitas.
+            </div>
+            <div class="task-tag">Mensal</div>
+          </div>
+        </div>
+
+        <div class="section-label">Exemplos de posts reais</div>
+
+        <div class="callout">
+          <div class="callout-label">Restaurante</div>
+          <p>"Novo prato do dia — Cataplana de Tamboril. Reservas pelo site." + foto</p>
+        </div>
+        <div class="callout">
+          <div class="callout-label">Cabeleireiro</div>
+          <p>"Agosto tem agenda a encher — marca já o teu lugar." + foto do espaço</p>
+        </div>
+        <div class="callout">
+          <div class="callout-label">Hotel</div>
+          <p>"Últimas disponibilidades para agosto. Reserva directa com 10% desconto."</p>
+        </div>
+
+        <div class="section-label">Exemplos de respostas a avaliações</div>
+
+        <div class="compare">
+          <div class="compare-col">
+            <div class="compare-head good">Avaliação positiva</div>
+            <p>"Obrigado pela visita e pela partilha! Foi um prazer recebê-lo. Esperamos vê-lo em breve 🙂"</p>
+          </div>
+          <div class="compare-col">
+            <div class="compare-head bad">Avaliação negativa</div>
+            <p>"Pedimos desculpa pela experiência. Pode contactar-nos em [email]? Obrigado pelo feedback."</p>
+          </div>
+        </div>
+
+        <div class="section-label">Como explicas ao cliente</div>
+        <div class="callout blue">
+          <div class="callout-label">Script</div>
+          <p>"Todos os meses publico posts no teu Google Business com novidades, actualizo as fotos, e respondo às avaliações em teu nome. O Google dá mais visibilidade a perfis que são geridos regularmente."</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CH4: COPYWRITING ── -->
+  <div class="chapter" id="ch4">
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="chapter-num">04</div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">COPYWRITING</div>
+        <div class="chapter-sub">O que escreves · Exemplos antes/depois · Como recolher info</div>
+      </div>
+      <div class="chapter-arrow">›</div>
+    </div>
+    <div class="chapter-body">
+      <div class="chapter-inner">
+
+        <div class="section-label">O que é</div>
+        <p class="body-text">Escrever <strong>todos os textos do site</strong> do cliente. Não é preencher — é escrever de forma a que o visitante perceba, confie, e queira contactar.</p>
+
+        <div class="section-label">Antes / Depois — Hero</div>
+        <div class="compare">
+          <div class="compare-col">
+            <div class="compare-head bad">Sem copywriting</div>
+            <p>"Cabeleireiro Maria — Portimão"</p>
+          </div>
+          <div class="compare-col">
+            <div class="compare-head good">Com copywriting</div>
+            <p>"O teu cabelo, tratado com calma. Cortes e coloração no coração de Portimão — com hora marcada e sem pressa."</p>
+          </div>
+        </div>
+
+        <div class="section-label">Antes / Depois — Sobre nós</div>
+        <div class="compare">
+          <div class="compare-col">
+            <div class="compare-head bad">Sem</div>
+            <p>"Empresa de jardinagem com 10 anos de experiência."</p>
+          </div>
+          <div class="compare-col">
+            <div class="compare-head good">Com</div>
+            <p>"Começámos com uma tesoura e um quintal. Hoje cuidamos de jardins em Lagos e Portimão — com a mesma atenção ao detalhe do primeiro dia."</p>
+          </div>
+        </div>
+
+        <div class="section-label">Antes / Depois — Serviços</div>
+        <div class="compare">
+          <div class="compare-col">
+            <div class="compare-head bad">Sem</div>
+            <p>"Fazemos cortes, coloração e tratamentos."</p>
+          </div>
+          <div class="compare-col">
+            <div class="compare-head good">Com</div>
+            <p>"Corte &amp; Styling — Para o dia a dia ou ocasião especial. Coloração — Do loiro ao escuro, com produtos que respeitam o teu cabelo."</p>
+          </div>
+        </div>
+
+        <div class="section-label">Como recolhes a informação</div>
+        <p class="body-text">Não precisas de ser jornalista. Fazes <strong>5 perguntas</strong> ao cliente:</p>
+
+        <div class="task-list">
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">O que fazem exactamente?</div>
+            <div class="task-tag">P1</div>
+          </div>
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">Há quanto tempo estão abertos?</div>
+            <div class="task-tag">P2</div>
+          </div>
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">O que vos distingue da concorrência?</div>
+            <div class="task-tag">P3</div>
+          </div>
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">Quem é o vosso cliente típico?</div>
+            <div class="task-tag">P4</div>
+          </div>
+          <div class="task">
+            <div class="task-check"><span class="task-check-icon">✓</span></div>
+            <div class="task-text">O que querem que as pessoas sintam quando visitam o site?</div>
+            <div class="task-tag">P5</div>
+          </div>
+        </div>
+
+        <div class="section-label">Como explicas ao cliente</div>
+        <div class="callout blue">
+          <div class="callout-label">Script</div>
+          <p>"Muitos clientes não sabem o que escrever sobre si próprios — é normal. Por €99 trato eu de tudo: faço-vos algumas perguntas e escrevo todos os textos do site, em português e inglês."</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CH5: STACK TÉCNICO ── -->
+  <div class="chapter" id="ch5">
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="chapter-num">05</div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">STACK TÉCNICO</div>
+        <div class="chapter-sub">8 ferramentas · Para que serve cada uma</div>
+      </div>
+      <div class="chapter-arrow">›</div>
+    </div>
+    <div class="chapter-body">
+      <div class="chapter-inner">
+
+        <div class="section-label">Encontrar clientes</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">🗺️</div>
+            <div>
+              <div class="tool-name">Outscraper / Apify</div>
+              <div class="tool-cost">Pago por uso · ~€20-50/mês</div>
+            </div>
+          </div>
+          <p class="tool-desc">Extrai dados do Google Maps automaticamente. Dizes "restaurantes de Portimão sem website" — recebes uma lista com nome, telefone e morada. <strong>Processo interno — nunca explicar a clientes.</strong></p>
+        </div>
+
+        <div class="section-label">Organizar leads</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">📊</div>
+            <div>
+              <div class="tool-name">Google Sheets + Notion</div>
+              <div class="tool-cost">Gratuito</div>
+            </div>
+          </div>
+          <p class="tool-desc">Sheets para a lista de leads. Notion para o pipeline visual: <strong>Lead → Demo enviado → Proposta → Cliente activo → Churn.</strong></p>
+        </div>
+
+        <div class="section-label">Criar demos</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">🤖</div>
+            <div>
+              <div class="tool-name">Claude (este chat)</div>
+              <div class="tool-cost">Incluído no plano</div>
+            </div>
+          </div>
+          <p class="tool-desc">Descreves o negócio do cliente → Claude gera o HTML completo do site. <strong>5 a 15 minutos por demo.</strong> É a peça central de todo o pipeline.</p>
+        </div>
+
+        <div class="section-label">Hospedar demos</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">⬡</div>
+            <div>
+              <div class="tool-name">GitHub Pages</div>
+              <div class="tool-cost">Gratuito · HTTPS automático</div>
+            </div>
+          </div>
+          <p class="tool-desc">Carregas o HTML → em 2 minutos tens um link público. Guarda o histórico de todas as versões. <strong>Para demos e para sites finais de clientes.</strong> Funciona com domínio próprio (.pt/.com) sem custo de hosting extra.</p>
+        </div>
+
+        <div class="section-label">Site final (alternativa)</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">🎨</div>
+            <div>
+              <div class="tool-name">Framer / Carrd</div>
+              <div class="tool-cost">Carrd ~€19/ano · Framer ~€15-20/mês</div>
+            </div>
+          </div>
+          <p class="tool-desc"><strong>Usar quando tiveres 15+ clientes</strong> e gerir ficheiros HTML ficar pesado. Alterações de conteúdo (horário, preço) ficam a 2 minutos sem abrir o Claude. Por agora — não precisas.</p>
+        </div>
+
+        <div class="section-label">Automação (futuro)</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">⚡</div>
+            <div>
+              <div class="tool-name">Make / Zapier</div>
+              <div class="tool-cost">Make grátis até 1000 ops/mês</div>
+            </div>
+          </div>
+          <p class="tool-desc">Liga apps sem código. <strong>Só vale a pena quando tiveres 15+ clientes.</strong> Exemplo futuro: lead entra no Sheets → Make pede demo ao Claude → Claude gera → link enviado automaticamente.</p>
+        </div>
+
+        <div class="section-label">Domínios + Hosting</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">🌐</div>
+            <div>
+              <div class="tool-name">Namecheap · Netlify · Cloudflare</div>
+              <div class="tool-cost">Domínio €8-15/ano · Hosting grátis</div>
+            </div>
+          </div>
+          <p class="tool-desc">Domínio sempre em nome do cliente. Netlify e Cloudflare Pages são gratuitos para sites HTML estáticos. <strong>Ao cliente diz apenas: "o hosting está incluído na mensalidade."</strong></p>
+        </div>
+
+        <div class="section-label">Relatórios</div>
+        <div class="tool-card">
+          <div class="tool-header">
+            <div class="tool-icon">📈</div>
+            <div>
+              <div class="tool-name">Google Search Console</div>
+              <div class="tool-cost">Gratuito</div>
+            </div>
+          </div>
+          <p class="tool-desc">Mostra quantas vezes o site apareceu no Google, para que pesquisas, e se há erros. <strong>Usas para gerar o relatório mensal que envias ao cliente.</strong></p>
+        </div>
+
+        <div class="divider"></div>
+        <div class="callout">
+          <div class="callout-label">Se um cliente perguntar "como fazem os sites?"</div>
+          <p>"Temos um processo interno que nos permite entregar em 48 horas. O que importa para si é o resultado — vê o site antes de pagar, e só decide depois."</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CH6: OBJECÇÕES ── -->
+  <div class="chapter" id="ch6">
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="chapter-num">06</div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">OBJECÇÕES COMUNS</div>
+        <div class="chapter-sub">As perguntas difíceis · Como responder</div>
+      </div>
+      <div class="chapter-arrow">›</div>
+    </div>
+    <div class="chapter-body">
+      <div class="chapter-inner">
+
+        <p class="body-text">Carrega em cada objecção para ver como responder.</p>
+
+        <div class="objection" onclick="toggleObjection(this)">
+          <div class="objection-q">"Já tenho site no Wix, para quê mudar?" <span class="objection-arrow">›</span></div>
+          <div class="objection-a"><div class="objection-a-inner"><p>"O Wix é um template — qualquer concorrente pode ter o mesmo. O que fazemos é um site único para o seu negócio, optimizado para aparecer no Google local, com suporte nosso sempre que precisar."</p></div></div>
+        </div>
+
+        <div class="objection" onclick="toggleObjection(this)">
+          <div class="objection-q">"€399 é muito caro para um site" <span class="objection-arrow">›</span></div>
+          <div class="objection-a"><div class="objection-a-inner"><p>"Percebo. Mas vê o site primeiro — não paga nada para isso. Se um cliente extra por mês vier do site, em dois meses recuperou o investimento. E se não gostar, não deve nada."</p></div></div>
+        </div>
+
+        <div class="objection" onclick="toggleObjection(this)">
+          <div class="objection-q">"Porquê mensalidade? Pago e fica meu?" <span class="objection-arrow">›</span></div>
+          <div class="objection-a"><div class="objection-a-inner"><p>"O pagamento único é o trabalho de construção. A mensalidade cobre o hosting, o domínio, as actualizações, e o suporte. E sim — se um dia quiser sair, entregamos todos os ficheiros sem restrições."</p></div></div>
+        </div>
+
+        <div class="objection" onclick="toggleObjection(this)">
+          <div class="objection-q">"Podem fazer-me uma loja online?" <span class="objection-arrow">›</span></div>
+          <div class="objection-a"><div class="objection-a-inner"><p>"E-commerce é um projecto diferente, com muito mais complexidade. Não é o nosso foco — o que fazemos muito bem são sites de presença e captação de clientes para negócios locais."</p></div></div>
+        </div>
+
+        <div class="objection" onclick="toggleObjection(this)">
+          <div class="objection-q">"E se não gostar do site?" <span class="objection-arrow">›</span></div>
+          <div class="objection-a"><div class="objection-a-inner"><p>"Então não paga nada. Criamos o demo sem qualquer custo — só paga se gostar e quiser manter o site online. O risco é todo nosso."</p></div></div>
+        </div>
+
+        <div class="objection" onclick="toggleObjection(this)">
+          <div class="objection-q">"Já tenho Google Business, não preciso de mais" <span class="objection-arrow">›</span></div>
+          <div class="objection-a"><div class="objection-a-inner"><p>"Ter o perfil criado é só o começo. Um perfil activo — com posts regulares, fotos novas e respostas às avaliações — aparece muito mais vezes no Google do que um perfil parado. É a diferença entre estar online e ser encontrado."</p></div></div>
+        </div>
+
+        <div class="objection" onclick="toggleObjection(this)">
+          <div class="objection-q">"Podem gerir as minhas redes sociais?" <span class="objection-arrow">›</span></div>
+          <div class="objection-a"><div class="objection-a-inner"><p>"Gestão diária de redes sociais não é o nosso foco. O que fazemos é o Google Business — que tem impacto directo em quem te encontra no Google e no Maps. Para redes sociais, posso recomendar alguém especializado."</p></div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CH7: FLUXO COMPLETO ── -->
+  <div class="chapter" id="ch7">
+    <div class="chapter-header" onclick="toggleChapter(this)">
+      <div class="chapter-num">07</div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">FLUXO COMPLETO</div>
+        <div class="chapter-sub">Do lead ao cliente activo — passo a passo</div>
+      </div>
+      <div class="chapter-arrow">›</div>
+    </div>
+    <div class="chapter-body">
+      <div class="chapter-inner">
+
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <div class="flow-title">ENCONTRAR O LEAD</div>
+              <div class="flow-sub">Outscraper scrapa Google Maps. Filtras negócios sem site ou com site fraco.</div>
+              <div class="flow-tools"><span class="flow-tool-tag">Outscraper</span><span class="flow-tool-tag">Google Maps</span></div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <div class="flow-title">CRIAR O DEMO</div>
+              <div class="flow-sub">Describes o negócio aqui → Claude gera o HTML completo em 5-15 minutos.</div>
+              <div class="flow-tools"><span class="flow-tool-tag">Claude</span></div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <div class="flow-title">HOSPEDAR O DEMO</div>
+              <div class="flow-sub">Carregas o HTML no GitHub Pages. Em 2 minutos tens um link público único.</div>
+              <div class="flow-tools"><span class="flow-tool-tag">GitHub Pages</span></div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <div class="flow-title">CONTACTAR O LEAD</div>
+              <div class="flow-sub">WhatsApp directo ou postal com QR. Mensagem: "Construí um demo gratuito para o seu negócio — pode ver aqui: [link]. Se gostar, €399. Se não gostar, não paga nada."</div>
+              <div class="flow-tools"><span class="flow-tool-tag">WhatsApp</span><span class="flow-tool-tag">Postal A6</span></div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <div class="flow-title">CLIENTE ACEITA</div>
+              <div class="flow-sub">Cliente paga o valor único. Compras o domínio em nome dele. Ligas ao GitHub Pages ou migras para Framer.</div>
+              <div class="flow-tools"><span class="flow-tool-tag">Namecheap</span><span class="flow-tool-tag">GitHub</span></div>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <div class="flow-title">MANUTENÇÃO MENSAL</div>
+              <div class="flow-sub">Actualizações de conteúdo + relatório de visitas + Google Business (se tiver add-on).</div>
+              <div class="flow-tools"><span class="flow-tool-tag">Search Console</span><span class="flow-tool-tag">Google Business</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight">
+          <p><strong>Tempo total por cliente novo:</strong> ~2-3 horas entre encontrar, criar, hospedar e contactar. Manutenção mensal: ~30 minutos por cliente.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- VIEW: QUIZ -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="view" id="view-quiz">
+
+  <div class="hero">
+    <div class="hero-label">Teste de conhecimento</div>
+    <h1>QUIZ<br><span>RÁPIDO</span></h1>
+    <p>7 perguntas para confirmares que tens tudo interiorizado. Podes repetir quantas vezes quiseres.</p>
+  </div>
+
+  <div style="padding: 20px;">
+
+    <div class="quiz-card" data-correct="1">
+      <div class="quiz-q"><span class="qnum">01</span>Um cliente diz "€399 é muito caro". Como respondes?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQuiz(this, false)">"Temos planos mais baratos..."</button>
+        <button class="quiz-option" onclick="answerQuiz(this, true)">"Veja o site primeiro — não paga nada. Se um cliente extra vier do site, recupera o investimento em dois meses."</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">"É o preço de mercado para este tipo de trabalho."</button>
+      </div>
+      <div class="quiz-feedback">✓ Perfeito — reencaminhas para a proposta de valor (demo grátis + ROI) sem entrar em guerra de preços.</div>
+    </div>
+
+    <div class="quiz-card" data-correct="2">
+      <div class="quiz-q"><span class="qnum">02</span>Qual plano inclui Google Business Profile?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Starter</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Renovação</button>
+        <button class="quiz-option" onclick="answerQuiz(this, true)">Presença</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Todos os planos</button>
+      </div>
+      <div class="quiz-feedback">✓ Presença (€399 + €79/mês) é o único plano que inclui Google Business. No Starter e Renovação é add-on (€99 único).</div>
+    </div>
+
+    <div class="quiz-card" data-correct="0">
+      <div class="quiz-q"><span class="qnum">03</span>Para que serve o GitHub Pages no teu processo?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQuiz(this, true)">Hospedar demos e sites finais gratuitamente, com HTTPS automático e histórico de versões</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Guardar apenas backups dos ficheiros</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Programar funcionalidades avançadas</button>
+      </div>
+      <div class="quiz-feedback">✓ GitHub Pages é servidor + arquivo + histórico. Tudo grátis, com domínio próprio ligado sem custo extra de hosting.</div>
+    </div>
+
+    <div class="quiz-card" data-correct="1">
+      <div class="quiz-q"><span class="qnum">04</span>O que cobre a mensalidade (€49 ou €79/mês)?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Apenas o hosting do site</button>
+        <button class="quiz-option" onclick="answerQuiz(this, true)">Hosting, domínio (após 1º ano), actualizações mensais de conteúdo e suporte</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">O design e desenvolvimento do site</button>
+      </div>
+      <div class="quiz-feedback">✓ O pagamento único cobre a construção. A mensalidade cobre tudo o que mantém o site vivo e actualizado.</div>
+    </div>
+
+    <div class="quiz-card" data-correct="0">
+      <div class="quiz-q"><span class="qnum">05</span>Quais são as 5 perguntas para recolher info para copywriting?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQuiz(this, true)">O que fazem · Há quanto tempo · O que vos distingue · Quem é o cliente típico · O que querem que as pessoas sintam</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Nome, morada, telefone, horário, preços</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Qual o orçamento, prazo, cor favorita, referências, concorrência</button>
+      </div>
+      <div class="quiz-feedback">✓ Estas 5 perguntas dão-te tudo para escrever um site completo sem o cliente precisar de escrever uma palavra.</div>
+    </div>
+
+    <div class="quiz-card" data-correct="2">
+      <div class="quiz-q"><span class="qnum">06</span>Um cliente pede para gerir o Instagram dele. O que dizes?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQuiz(this, false)">"Claro, podemos fazer isso por €X/mês"</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">"Não fazemos isso de forma alguma."</button>
+        <button class="quiz-option" onclick="answerQuiz(this, true)">"Gestão diária de redes sociais não é o nosso foco. O que fazemos é o Google Business — com impacto directo em quem te encontra. Para Instagram, posso recomendar alguém."</button>
+      </div>
+      <div class="quiz-feedback">✓ Dizes que não com uma alternativa útil. Nunca dizes só "não" — ofereces sempre um caminho.</div>
+    </div>
+
+    <div class="quiz-card" data-correct="1">
+      <div class="quiz-q"><span class="qnum">07</span>Quando começas a usar Framer/Carrd em vez de Claude + GitHub?</div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Logo desde o início — é mais profissional</button>
+        <button class="quiz-option" onclick="answerQuiz(this, true)">Quando tiveres 15+ clientes activos e gerir ficheiros HTML ficar pesado</button>
+        <button class="quiz-option" onclick="answerQuiz(this, false)">Nunca — Claude + GitHub é sempre suficiente</button>
+      </div>
+      <div class="quiz-feedback">✓ Por agora usa só Claude + GitHub. Framer/Carrd resolve um problema de escala que ainda não tens.</div>
+    </div>
+
+    <div style="margin-top: 24px; padding: 20px; background: var(--gray2); border: 1px solid var(--gray3); border-radius: 6px; text-align: center;">
+      <div style="font-family: var(--display); font-size: 1.5rem; color: var(--amber); margin-bottom: 8px;" id="quiz-result">Responde às perguntas acima</div>
+      <div style="font-size: .78rem; color: var(--muted);" id="quiz-sub">0 de 7 respondidas</div>
+      <button onclick="resetQuiz()" style="margin-top: 16px; padding: 10px 24px; background: var(--gray3); border: 1px solid var(--gray3); border-radius: 4px; color: var(--muted); font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; cursor: pointer;">Recomeçar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- BOTTOM NAV -->
+<!-- ══════════════════════════════════════════════════════ -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" onclick="switchView('estudo', this)">📚 Estudo</button>
+  <button class="bnav-btn" onclick="switchView('quiz', this)">🎯 Quiz</button>
+</nav>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+var quizAnswered = 0;
+var quizCorrect = 0;
+var checkedTasks = JSON.parse(localStorage.getItem('vizro-tasks') || '{}');
+
+// ── VIEWS ──────────────────────────────────────────────
+function switchView(name, btn) {
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.remove('active'); });
+  document.querySelectorAll('.bnav-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('view-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CHAPTERS ───────────────────────────────────────────
+function toggleChapter(header) {
+  var chapter = header.parentElement;
+  var isOpen = chapter.classList.contains('open');
+  document.querySelectorAll('.chapter').forEach(function(c) { c.classList.remove('open'); });
+  if (!isOpen) chapter.classList.add('open');
+}
+
+// ── OBJECTIONS ─────────────────────────────────────────
+function toggleObjection(el) {
+  var isOpen = el.classList.contains('open');
+  document.querySelectorAll('.objection').forEach(function(o) { o.classList.remove('open'); });
+  if (!isOpen) el.classList.add('open');
+}
+
+// ── TASKS ──────────────────────────────────────────────
+document.querySelectorAll('.task').forEach(function(task, i) {
+  var id = 'task-' + i;
+  if (checkedTasks[id]) task.classList.add('done');
+  task.addEventListener('click', function() {
+    task.classList.toggle('done');
+    checkedTasks[id] = task.classList.contains('done');
+    localStorage.setItem('vizro-tasks', JSON.stringify(checkedTasks));
+    updateScore();
+  });
+});
+
+function updateScore() {
+  var done = document.querySelectorAll('.task.done').length;
+  var total = document.querySelectorAll('.task').length;
+  var pct = Math.round((done / total) * 100);
+  document.getElementById('scoreBadge').textContent = done + ' / ' + total + ' ✓';
+  document.documentElement.style.setProperty('--progress', pct + '%');
+}
+updateScore();
+
+// ── QUIZ ───────────────────────────────────────────────
+function answerQuiz(btn, correct) {
+  var card = btn.closest('.quiz-card');
+  if (card.classList.contains('answered')) return;
+  card.classList.add('answered');
+  quizAnswered++;
+
+  var opts = card.querySelectorAll('.quiz-option');
+  var correctIdx = parseInt(card.getAttribute('data-correct'));
+  opts[correctIdx].classList.add('correct');
+
+  var feedback = card.querySelector('.quiz-feedback');
+  feedback.classList.add('show');
+
+  if (correct) {
+    btn.classList.add('correct');
+    feedback.classList.add('correct-fb');
+    quizCorrect++;
+  } else {
+    btn.classList.add('wrong');
+    feedback.classList.add('wrong-fb');
+  }
+
+  var result = document.getElementById('quiz-result');
+  var sub = document.getElementById('quiz-sub');
+  sub.textContent = quizAnswered + ' de 7 respondidas';
+
+  if (quizAnswered === 7) {
+    if (quizCorrect === 7) {
+      result.textContent = '🔥 7/7 — Pronto para vender!';
+      result.style.color = 'var(--green)';
+    } else if (quizCorrect >= 5) {
+      result.textContent = quizCorrect + '/7 — Quase lá!';
+      result.style.color = 'var(--amber)';
+    } else {
+      result.textContent = quizCorrect + '/7 — Revê o guia';
+      result.style.color = '#e05555';
+    }
+  }
+}
+
+function resetQuiz() {
+  quizAnswered = 0;
+  quizCorrect = 0;
+  document.querySelectorAll('.quiz-card').forEach(function(card) {
+    card.classList.remove('answered');
+    card.querySelectorAll('.quiz-option').forEach(function(opt) {
+      opt.classList.remove('correct', 'wrong');
+    });
+    var fb = card.querySelector('.quiz-feedback');
+    fb.classList.remove('show', 'correct-fb', 'wrong-fb');
+  });
+  document.getElementById('quiz-result').textContent = 'Responde às perguntas acima';
+  document.getElementById('quiz-result').style.color = 'var(--amber)';
+  document.getElementById('quiz-sub').textContent = '0 de 7 respondidas';
+}
+
+// ── SCROLL REVEAL ──────────────────────────────────────
+var revealReady = false;
+var safetyTimer = setTimeout(function() {
+  if (!revealReady) document.body.classList.remove('js-reveal');
+}, 500);
+
+function startReveal() {
+  clearTimeout(safetyTimer);
+  revealReady = true;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.body.classList.add('js-reveal');
+  var els = Array.prototype.slice.call(document.querySelectorAll('.r'));
+  function check() {
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    els = els.filter(function(el) {
+      if (el.getBoundingClientRect().top < vh - 20) { el.classList.add('on'); return false; }
+      return true;
+    });
+    if (!els.length) { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); }
+  }
+  check();
+  window.addEventListener('scroll', check, { passive: true });
+  window.addEventListener('resize', check, { passive: true });
+}
+if (document.readyState === 'complete') startReveal();
+else window.addEventListener('load', startReveal);
+
+// ── PROGRESS ON SCROLL ─────────────────────────────────
+window.addEventListener('scroll', function() {
+  var scrolled = document.documentElement.scrollTop;
+  var total = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  var pct = total > 0 ? Math.round((scrolled / total) * 100) : 0;
+  document.documentElement.style.setProperty('--progress', pct + '%');
+}, { passive: true });
+
+// ── CHAPTER NAV PILLS ──────────────────────────────────
+document.querySelectorAll('.chapter-pill').forEach(function(pill) {
+  pill.addEventListener('click', function(e) {
+    e.preventDefault();
+    var target = document.querySelector(pill.getAttribute('href'));
+    if (!target) return;
+    if (!target.classList.contains('open')) {
+      target.querySelector('.chapter-header').click();
+    }
+    setTimeout(function() {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+    document.querySelectorAll('.chapter-pill').forEach(function(p) { p.classList.remove('active'); });
+    pill.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

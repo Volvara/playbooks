@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia SEO — Starter vs Presença · Volvara</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --bg2: #1C1C1C;
+    --bg3: #2A2A2A;
+    --amber: #FFB020;
+    --amber-dark: #CC8A10;
+    --crimson: #DC143C;
+    --cream: #F4F1EC;
+    --cream2: #D8D4CE;
+    --grey: #888;
+    --border: rgba(244,241,236,0.08);
+    --border2: rgba(244,241,236,0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.04em;
+    color: var(--cream);
+  }
+  .logo span { color: var(--amber); -webkit-text-stroke: 0; }
+  .logo-icon {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    background: var(--amber);
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: -4px;
+  }
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--grey);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 4rem 2.5rem 3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 .outline {
+    -webkit-text-stroke: 2px var(--amber);
+    color: transparent;
+  }
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--cream2);
+    max-width: 520px;
+    line-height: 1.65;
+  }
+  .plans-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    margin-top: 2.5rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .plan-card {
+    background: var(--bg2);
+    padding: 1.25rem 1.5rem;
+    transition: background 0.2s;
+  }
+  .plan-card:hover { background: var(--bg3); }
+  .plan-card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--grey);
+    margin-bottom: 6px;
+  }
+  .plan-card-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.04em;
+    color: var(--cream);
+  }
+  .plan-card-name.amber { color: var(--amber); }
+  .plan-card-sub { font-size: 0.8rem; color: var(--grey); margin-top: 4px; }
+
+  /* ── NAV TABS ── */
+  .tabs-wrap {
+    padding: 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 64px;
+    background: rgba(10,10,10,0.97);
+    backdrop-filter: blur(12px);
+    z-index: 90;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs {
+    display: flex;
+    gap: 0;
+    white-space: nowrap;
+  }
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 1rem 1.25rem;
+    color: var(--grey);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--cream2); }
+  .tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+  /* ── MAIN CONTENT ── */
+  main { padding: 3rem 2.5rem; max-width: 900px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+    margin-bottom: 1.5rem;
+  }
+
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.03em;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+  h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 6px;
+  }
+  p { color: var(--cream2); font-size: 0.9rem; line-height: 1.7; }
+
+  .intro-text {
+    font-size: 1rem;
+    color: var(--cream2);
+    max-width: 600px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    border-left: 2px solid var(--border2);
+    padding-left: 1rem;
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border-radius: 8px; overflow: hidden; margin: 1.5rem 0; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--border); border-radius: 8px; overflow: hidden; margin: 1.5rem 0; }
+  @media (max-width: 640px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .plans-strip { grid-template-columns: 1fr; }
+    header { padding: 1.25rem 1.5rem; }
+    .hero { padding: 2.5rem 1.5rem 2rem; }
+    main { padding: 2rem 1.5rem; }
+    .tabs-wrap { padding: 0 1.5rem; }
+  }
+
+  .cell {
+    background: var(--bg2);
+    padding: 1.25rem 1.5rem;
+  }
+  .cell-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--border2);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .cell-amber { background: var(--bg2); border-left: 2px solid var(--amber); }
+
+  /* ── CHIPS ── */
+  .chip {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+  .chip-manual { background: rgba(244,241,236,0.06); color: var(--grey); border: 1px solid var(--border); }
+  .chip-ai { background: rgba(255,176,32,0.12); color: var(--amber); border: 1px solid rgba(255,176,32,0.2); }
+  .chip-auto { background: rgba(220,20,60,0.1); color: #f87; border: 1px solid rgba(220,20,60,0.2); }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+  }
+  .callout-warn {
+    background: rgba(255,176,32,0.06);
+    border: 1px solid rgba(255,176,32,0.2);
+  }
+  .callout-win {
+    background: rgba(52,200,120,0.05);
+    border: 1px solid rgba(52,200,120,0.2);
+  }
+  .callout-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .callout-warn .callout-title { color: var(--amber); }
+  .callout-win .callout-title { color: #3dc878; }
+  .callout p { font-size: 0.88rem; }
+
+  /* ── MINION ROWS ── */
+  .minion {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .minion:last-child { border-bottom: none; }
+  .minion-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .minion-name {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .minion-badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--bg3);
+    color: var(--grey);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .minion-desc { font-size: 0.82rem; color: var(--grey); line-height: 1.55; }
+
+  /* ── COMPARE TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+  }
+  .compare-table thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--grey);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .compare-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--cream2);
+    vertical-align: middle;
+  }
+  .compare-table tbody tr:last-child td { border-bottom: none; }
+  .compare-table tbody td:first-child { color: var(--cream); font-weight: 400; }
+  .compare-table tbody tr:hover td { background: rgba(244,241,236,0.02); }
+  .dot-yes { color: #3dc878; font-size: 1rem; }
+  .dot-no { color: var(--bg3); font-size: 1rem; }
+  .dot-partial { color: var(--amber); font-size: 0.8rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 4rem;
+    padding: 2rem 2.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  footer .logo { font-size: 1.1rem; }
+  footer p { font-size: 0.75rem; color: var(--grey); }
+  .contact-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--amber);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid rgba(255,176,32,0.3);
+    padding-bottom: 2px;
+    transition: border-color 0.2s;
+  }
+  .contact-link:hover { border-color: var(--amber); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2rem 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon"></span>VOLVA<span>RA</span>
+  </div>
+  <span class="header-tag">Guia Interno · SEO</span>
+</header>
+
+<section class="hero">
+  <div class="hero-label">Documento interno — Volvara Web Agency</div>
+  <h1>SEO<br><span class="outline">STARTER</span><br>vs PRESENÇA</h1>
+  <p class="hero-desc">Um guia directo para perceber o que se faz em cada plano, como os agentes de IA (minions) ajudam, e o que é realista esperar.</p>
+  <div class="plans-strip">
+    <div class="plan-card">
+      <div class="plan-card-label">Plano</div>
+      <div class="plan-card-name">Starter</div>
+      <div class="plan-card-sub">Site estático · SEO na entrega</div>
+    </div>
+    <div class="plan-card">
+      <div class="plan-card-label">Plano</div>
+      <div class="plan-card-name amber">Presença</div>
+      <div class="plan-card-sub">Site activo · SEO contínuo</div>
+    </div>
+  </div>
+</section>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="show('o-que-e-seo', this)">O que é SEO?</button>
+    <button class="tab" onclick="show('starter', this)">Starter</button>
+    <button class="tab" onclick="show('presenca', this)">Presença</button>
+    <button class="tab" onclick="show('minions', this)">Minions</button>
+    <button class="tab" onclick="show('comparar', this)">Comparar</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- ── PAINEL 1: O QUE É SEO ── -->
+  <div id="o-que-e-seo" class="panel active">
+    <div class="section-label">Fundamentos</div>
+    <h2>O QUE É SEO</h2>
+    <p class="intro-text">SEO significa fazer com que o teu site apareça no Google quando alguém pesquisa algo relacionado com o teu negócio. Quanto mais alto aparecer, mais visitas recebes — sem pagar por anúncios.</p>
+
+    <div class="divider"></div>
+    <h3 style="font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--grey); margin-bottom: 1rem;">Os 4 pilares</h3>
+
+    <div class="grid-2">
+      <div class="cell">
+        <div class="cell-num">01</div>
+        <h3>Técnico</h3>
+        <p>O Google consegue ler e indexar o site? Carrega rápido? Funciona bem no telemóvel? Estes são os requisitos mínimos para aparecer nas pesquisas.</p>
+      </div>
+      <div class="cell">
+        <div class="cell-num">02</div>
+        <h3>Conteúdo</h3>
+        <p>O texto do site usa as palavras que os teus clientes pesquisam? Responde às dúvidas deles? O Google premia conteúdo relevante e bem escrito.</p>
+      </div>
+      <div class="cell">
+        <div class="cell-num">03</div>
+        <h3>Autoridade</h3>
+        <p>Outros sites respeitados apontam para o teu? Tens reviews e menções online? Isto diz ao Google que o teu negócio é de confiança.</p>
+      </div>
+      <div class="cell">
+        <div class="cell-num">04</div>
+        <h3>Local</h3>
+        <p>Apareces no Google Maps? O teu Google Business Profile está actualizado com fotos, horário e respostas a reviews?</p>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-title">⚠ Expectativas realistas</div>
+      <p>SEO não é imediato. Os resultados aparecem ao fim de 3 a 6 meses. É um investimento a longo prazo, não um interruptor. Qualquer serviço que prometa resultados imediatos está a mentir.</p>
+    </div>
+  </div>
+
+  <!-- ── PAINEL 2: STARTER ── -->
+  <div id="starter" class="panel">
+    <div class="section-label">Plano Starter</div>
+    <h2>SEO NA<br>ENTREGA</h2>
+    <p class="intro-text">No Starter faz-se o SEO uma vez, quando o site é entregue. É como preparar o terreno antes de plantar — sem manutenção posterior incluída.</p>
+
+    <div class="divider"></div>
+    <h3 style="font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--grey); margin-bottom: 1rem;">O que está incluído</h3>
+
+    <div class="grid-2">
+      <div class="cell">
+        <h3>Títulos e meta descrições</h3>
+        <p>Cada página tem um título optimizado para o Google e uma descrição apelativa que aparece nos resultados de pesquisa.</p>
+        <span class="chip chip-manual">feito na entrega</span>
+      </div>
+      <div class="cell">
+        <h3>Textos com palavras-chave</h3>
+        <p>Os textos escritos para o site já incluem as palavras que os teus clientes pesquisam, colocadas naturalmente.</p>
+        <span class="chip chip-manual">feito na entrega</span>
+      </div>
+      <div class="cell">
+        <h3>Site rápido e mobile-ready</h3>
+        <p>Core Web Vitals optimizados: o site carrega em menos de 2.5 segundos e funciona perfeitamente no telemóvel.</p>
+        <span class="chip chip-manual">feito na entrega</span>
+      </div>
+      <div class="cell">
+        <h3>Schema markup</h3>
+        <p>Código especial que diz ao Google o tipo de negócio que és (salão, restaurante, loja, etc.) — aumenta visibilidade nos resultados.</p>
+        <span class="chip chip-manual">feito na entrega</span>
+      </div>
+      <div class="cell">
+        <h3>Google Business setup</h3>
+        <p>Criação ou optimização do perfil Google Business com informações básicas: morada, horário, categoria, descrição.</p>
+        <span class="chip chip-manual">setup único</span>
+      </div>
+      <div class="cell">
+        <h3>Sitemap + robots.txt</h3>
+        <p>Ficheiros técnicos que dizem ao Google quais páginas indexar e como navegar pelo site correctamente.</p>
+        <span class="chip chip-manual">feito na entrega</span>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-title">A limitação do Starter</div>
+      <p>Depois da entrega, o SEO fica "congelado". O Google valoriza sites activos com conteúdo fresco. Se não actualizares nada, a posição pode manter-se — mas dificilmente vai subir. Para crescer organicamente é necessário o plano Presença.</p>
+    </div>
+  </div>
+
+  <!-- ── PAINEL 3: PRESENÇA ── -->
+  <div id="presenca" class="panel">
+    <div class="section-label">Plano Presença</div>
+    <h2>SEO<br>CONTÍNUO</h2>
+    <p class="intro-text">O Presença trata do SEO como uma planta — precisa de ser regada regularmente. Inclui tudo do Starter mais manutenção e crescimento mensal.</p>
+
+    <div class="divider"></div>
+    <h3 style="font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--grey); margin-bottom: 1rem;">O que acrescenta ao Starter</h3>
+
+    <div class="grid-2">
+      <div class="cell cell-amber">
+        <h3>Monitorização mensal de posições</h3>
+        <p>Acompanhamento de onde apareces no Google para as palavras-chave principais. Vês se subiste ou baixaste, e porquê.</p>
+        <span class="chip chip-auto">automático</span>
+      </div>
+      <div class="cell cell-amber">
+        <h3>Conteúdo fresco</h3>
+        <p>Actualizações periódicas ao site — novidades, serviços, promoções — que mantêm o Google a revisitar a página regularmente.</p>
+        <span class="chip chip-ai">com IA</span>
+      </div>
+      <div class="cell cell-amber">
+        <h3>Google Business activo</h3>
+        <p>Posts regulares no perfil Google, respostas a reviews, fotos actualizadas. Tudo o que aumenta visibilidade no Maps.</p>
+        <span class="chip chip-ai">com IA</span>
+      </div>
+      <div class="cell cell-amber">
+        <h3>Relatório mensal</h3>
+        <p>Documento simples com o estado do SEO: posições, tráfego orgânico, o que melhorou, o que se vai trabalhar no mês seguinte.</p>
+        <span class="chip chip-auto">automático</span>
+      </div>
+      <div class="cell cell-amber">
+        <h3>Vigilância técnica</h3>
+        <p>Se algo piora — velocidade, erros de indexação, links quebrados — é corrigido antes de afectar as posições no Google.</p>
+        <span class="chip chip-auto">automático</span>
+      </div>
+      <div class="cell cell-amber">
+        <h3>Expansão de palavras-chave</h3>
+        <p>Identificação contínua de novas keywords relevantes à medida que o negócio cresce ou surgem novas oportunidades.</p>
+        <span class="chip chip-ai">com IA</span>
+      </div>
+    </div>
+
+    <div class="callout callout-win">
+      <div class="callout-title">✓ O que o Presença faz diferente</div>
+      <p>Em vez de uma fotografia tirada uma vez, o Presença é um vídeo em curso. O Google vê actividade constante, conteúdo relevante actualizado, e um negócio "vivo" — e recompensa isso com melhores posições ao longo do tempo.</p>
+    </div>
+  </div>
+
+  <!-- ── PAINEL 4: MINIONS ── -->
+  <div id="minions" class="panel">
+    <div class="section-label">Agentes de IA</div>
+    <h2>OS<br>MINIONS</h2>
+    <p class="intro-text">Os minions são agentes de IA especializados — como ter uma equipa de especialistas disponível 24h. Cada um é treinado para uma área específica.</p>
+
+    <div class="divider"></div>
+    <h3 style="font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--grey); margin-bottom: 1rem;">Minions relevantes para SEO</h3>
+
+    <div class="cell" style="border-radius: 8px; border: 1px solid var(--border);">
+      <div class="minion">
+        <div class="minion-icon">🔍</div>
+        <div>
+          <div class="minion-name">SEO Specialist <span class="minion-badge">marketing</span></div>
+          <div class="minion-desc">O principal agente de SEO. Audita o site, identifica palavras-chave, analisa concorrentes, verifica Core Web Vitals, e gera relatórios com recomendações priorizadas por impacto.</div>
+        </div>
+      </div>
+      <div class="minion">
+        <div class="minion-icon">📝</div>
+        <div>
+          <div class="minion-name">Content Creator <span class="minion-badge">marketing</span></div>
+          <div class="minion-desc">Escreve textos optimizados para SEO — descrições de serviços, posts de blog, actualizações para o Google Business Profile. Segue as guidelines E-E-A-T do Google.</div>
+        </div>
+      </div>
+      <div class="minion">
+        <div class="minion-icon">📈</div>
+        <div>
+          <div class="minion-name">Growth Hacker <span class="minion-badge">marketing</span></div>
+          <div class="minion-desc">Identifica oportunidades de crescimento rápido — keywords de baixa concorrência, quick wins técnicos, estratégias de link building acessíveis para negócios locais.</div>
+        </div>
+      </div>
+      <div class="minion">
+        <div class="minion-icon">📱</div>
+        <div>
+          <div class="minion-name">Social Media Strategist <span class="minion-badge">marketing</span></div>
+          <div class="minion-desc">Os sinais sociais ajudam o SEO indirectamente. Coordena a actividade no Instagram com a estratégia de pesquisa, criando consistência entre plataformas.</div>
+        </div>
+      </div>
+      <div class="minion">
+        <div class="minion-icon">🧪</div>
+        <div>
+          <div class="minion-name">Reality Checker <span class="minion-badge">testing</span></div>
+          <div class="minion-desc">Revê tudo antes de publicar — verifica se as optimizações foram aplicadas correctamente, detecta inconsistências e assegura que nada quebrou.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top: 2rem;">
+      <div class="callout-title">Os minions fazem tudo automaticamente?</div>
+      <p>Parcialmente. Os minions são muito poderosos para gerar conteúdo, fazer auditorias, e sugerir melhorias — mas não publicam directamente no teu site nem no Google Business sem aprovação humana. Reduzem o trabalho em ~80%, mas o toque final é sempre humano (da Volvara, no plano Presença). No Starter, trabalham na entrega e ficam em standby.</p>
+    </div>
+
+    <div class="callout callout-win">
+      <div class="callout-title">✓ O que conseguem fazer concretamente</div>
+      <p>Gerar 10 variações de título para uma página em segundos. Analisar os primeiros 10 resultados do Google para uma palavra-chave e identificar gaps. Escrever um post para o Google Business optimizado para SEO local. Criar um relatório técnico completo do site com prioridades de acção.</p>
+    </div>
+  </div>
+
+  <!-- ── PAINEL 5: COMPARAR ── -->
+  <div id="comparar" class="panel">
+    <div class="section-label">Resumo</div>
+    <h2>STARTER<br>vs <span style="color: var(--amber);">PRESENÇA</span></h2>
+    <p class="intro-text">Comparação directa de tudo o que cada plano inclui — e quando recomendar cada um.</p>
+
+    <div class="divider"></div>
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th style="width: 50%">O que se faz</th>
+          <th>Starter</th>
+          <th>Presença</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Títulos e meta descrições</td><td><span class="dot-yes">✓</span></td><td><span class="dot-yes">✓</span></td></tr>
+        <tr><td>Textos com palavras-chave</td><td><span class="dot-yes">✓</span></td><td><span class="dot-yes">✓</span></td></tr>
+        <tr><td>Site rápido e mobile-ready</td><td><span class="dot-yes">✓</span></td><td><span class="dot-yes">✓</span></td></tr>
+        <tr><td>Schema markup</td><td><span class="dot-yes">✓</span></td><td><span class="dot-yes">✓</span></td></tr>
+        <tr><td>Google Business — setup inicial</td><td><span class="dot-yes">✓</span></td><td><span class="dot-yes">✓</span></td></tr>
+        <tr><td>Sitemap + robots.txt</td><td><span class="dot-yes">✓</span></td><td><span class="dot-yes">✓</span></td></tr>
+        <tr><td>Monitorização mensal de posições</td><td><span class="dot-no">—</span></td><td><span class="dot-yes" style="color: var(--amber);">✓</span></td></tr>
+        <tr><td>Actualizações de conteúdo</td><td><span class="dot-no">—</span></td><td><span class="dot-yes" style="color: var(--amber);">✓</span></td></tr>
+        <tr><td>Posts Google Business regulares</td><td><span class="dot-no">—</span></td><td><span class="dot-yes" style="color: var(--amber);">✓</span></td></tr>
+        <tr><td>Respostas a reviews</td><td><span class="dot-no">—</span></td><td><span class="dot-yes" style="color: var(--amber);">✓</span></td></tr>
+        <tr><td>Relatório mensal para o cliente</td><td><span class="dot-no">—</span></td><td><span class="dot-yes" style="color: var(--amber);">✓</span></td></tr>
+        <tr><td>Vigilância técnica contínua</td><td><span class="dot-no">—</span></td><td><span class="dot-yes" style="color: var(--amber);">✓</span></td></tr>
+        <tr><td>Minions activos</td><td><span class="dot-partial">↗ entrega</span></td><td><span class="dot-yes" style="color: var(--amber);">✓ mensal</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="divider"></div>
+
+    <h3 style="font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--grey); margin-bottom: 1rem;">Quando recomendar cada um</h3>
+
+    <div class="grid-2">
+      <div class="cell">
+        <h3 style="margin-bottom: 10px;">Starter é ideal quando</h3>
+        <p>O cliente quer presença online sem manutenção. Negócio estável sem urgência de crescer no Google. Orçamento limitado ou fase inicial sem volume de procura ainda.</p>
+      </div>
+      <div class="cell cell-amber">
+        <h3 style="margin-bottom: 10px; color: var(--amber);">Presença é ideal quando</h3>
+        <p>O cliente quer aparecer nas pesquisas locais, crescer organicamente, ter clientes a chegar pelo Google sem pagar anúncios — e sem tratar do SEO sozinho.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-win" style="margin-top: 2rem;">
+      <div class="callout-title">✓ A regra simples</div>
+      <p>Starter = fotografia. Presença = vídeo. Um congela o momento, o outro cresce com o tempo. Para negócios locais que querem clientes do Google, o Presença é o caminho certo.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div>
+    <div class="logo"><span class="logo-icon"></span>VOLVA<span>RA</span></div>
+    <p style="margin-top: 6px;">Web Agency · Portimão, Algarve</p>
+  </div>
+  <div style="text-align: right;">
+    <a href="mailto:go@volvara.pt" class="contact-link">go@volvara.pt</a>
+    <p style="margin-top: 6px;">+351 917 810 999</p>
+  </div>
+</footer>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.querySelector('main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
